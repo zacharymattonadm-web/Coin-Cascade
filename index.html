@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#120a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coin Cascade">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Coin Cascade</title>
+<style>
+:root { --bg: #120a24; --panel: #1d1236; --line: rgba(255,255,255,.12); --gold: #ffd25a; --txt: #f4efff; --mut: #a99cc9; --good: #5cf08a; --bad: #ff6b7a;
+  --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#app.wide { flex-direction: row; }
+#main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+#hud { display: flex; align-items: center; gap: 10px; padding: calc(var(--sat) + 6px) calc(var(--sar) + 10px) 6px calc(var(--sal) + 12px); background: linear-gradient(180deg, #24154a, #170d2e); box-shadow: 0 1px 0 var(--line); z-index: 3; }
+#money { flex: 1; min-width: 0; }
+#cash { font-size: 26px; font-weight: 900; letter-spacing: .3px; color: var(--gold); text-shadow: 0 2px 0 #7a4a00; line-height: 1.05; white-space: nowrap; }
+#rate { font-size: 13px; color: var(--mut); font-weight: 700; }
+.chip { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--line); font-weight: 800; font-size: 14px; }
+.hbtn { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--line); font-size: 20px; }
+#stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.arrow { position: absolute; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 6px; padding: 7px 16px; border-radius: 999px; background: rgba(20,10,40,.72); box-shadow: inset 0 0 0 1.5px rgba(255,210,90,.55), 0 4px 14px rgba(0,0,0,.45); font-weight: 900; font-size: 14px; color: #ffe7a6; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.arrow b { font-size: 16px; }
+#upBtn { top: 8px; } #downBtn { bottom: 8px; }
+.arrow.hide { display: none; }
+#stage.compact .arrow { padding: 0; width: 44px; height: 44px; justify-content: center; border-radius: 50%; }
+#stage.compact .arrow span { display: none; }
+#stage.side .arrow { left: auto; right: 30px; transform: none; }
+#stage.side #upBtn { top: 12px; } #stage.side #downBtn { bottom: 12px; }
+.arrow.pulse { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: inset 0 0 0 1.5px #ffd25a, 0 0 18px rgba(255,210,90,.7); } }
+#app:not(.wide) #floorTag { display: none; }
+#floorTag { position: absolute; left: 10px; top: 10px; z-index: 2; font-size: 12px; font-weight: 800; color: var(--mut); background: rgba(20,10,40,.6); padding: 4px 9px; border-radius: 999px; pointer-events: none; }
+#dots { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
+#dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); display: block; }
+#dots i.on { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+#panel { background: linear-gradient(180deg, #1d1236, #150c2a); box-shadow: 0 -1px 0 var(--line); z-index: 3; }
+#app:not(.wide) #panel { padding: 8px calc(var(--sar) + 8px) calc(var(--sab) + 8px) calc(var(--sal) + 8px); }
+#app.wide #panel { width: min(380px, 42vw); padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) 12px; overflow-y: auto; box-shadow: -1px 0 0 var(--line); }
+#ptitle { display: none; font-weight: 900; font-size: 18px; margin: 2px 2px 10px; }
+#app.wide #ptitle { display: block; }
+#cards { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#cards::-webkit-scrollbar { display: none; }
+#app.wide #cards { flex-direction: column; overflow: visible; }
+.card { flex: 0 0 auto; width: 132px; min-height: 92px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 9px; border-radius: 14px; text-align: left; background: linear-gradient(180deg, #2c1b55, #221544); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 3px 0 #0d0620; transition: transform .08s; }
+.card:active { transform: translateY(2px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 1px 0 #0d0620; }
+.card .top { display: flex; align-items: center; gap: 6px; width: 100%; }
+.card .ic { font-size: 20px; }
+.card .nm { font-weight: 900; font-size: 13.5px; line-height: 1.1; }
+.card .ds { font-size: 11.5px; color: var(--mut); line-height: 1.25; flex: 1; }
+.card .pr { font-weight: 900; font-size: 14px; color: var(--good); }
+.card.off .pr { color: var(--bad); }
+.card.off { opacity: .82; }
+.card.max .pr { color: var(--gold); }
+.card.hot { box-shadow: inset 0 0 0 2px #ffd25a, 0 3px 0 #0d0620; }
+#app.wide .card { width: 100%; min-height: 0; display: grid; grid-template-columns: 34px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 10px 12px; }
+#app.wide .card .top { display: contents; }
+#app.wide .card .ic { grid-row: 1 / 3; font-size: 26px; text-align: center; }
+#app.wide .card .ds { grid-column: 2; font-size: 12.5px; }
+#app.wide .card .pr { grid-column: 3; grid-row: 1 / 3; font-size: 16px; }
+#tips { display: none; margin-top: 14px; font-size: 12.5px; color: var(--mut); line-height: 1.45; }
+#app.wide #tips { display: block; }
+#sheetWrap { position: fixed; inset: 0; z-index: 10; background: rgba(5,2,12,.6); display: none; align-items: center; justify-content: center; padding: calc(var(--sat) + 12px) 12px calc(var(--sab) + 12px); }
+#sheetWrap.open { display: flex; }
+#sheet { width: min(440px, 100%); max-height: 100%; overflow-y: auto; background: linear-gradient(180deg, #2a1850, #170d2e); border-radius: 20px; padding: 18px 16px 14px; box-shadow: inset 0 0 0 1px var(--line), 0 20px 60px rgba(0,0,0,.6); }
+#sheet h2 { margin: 0 0 8px; font-size: 21px; }
+#sheet p { margin: 6px 0; color: #d9cff0; font-size: 14.5px; line-height: 1.45; }
+.big { font-size: 30px; font-weight: 900; color: var(--gold); text-align: center; margin: 10px 0; }
+.btn { display: block; width: 100%; padding: 13px; margin-top: 10px; border-radius: 14px; font-weight: 900; font-size: 16px; background: linear-gradient(180deg, #ffcf4a, #e89a10); color: #3a2000; box-shadow: 0 3px 0 #8a5300; }
+.btn.ghost { background: rgba(255,255,255,.09); color: var(--txt); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.red { background: linear-gradient(180deg, #ff6b6b, #c0303a); color: #fff; box-shadow: 0 3px 0 #6a1018; }
+.btn:disabled { opacity: .45; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.row small { display: block; color: var(--mut); font-size: 12.5px; }
+.sw { width: 50px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.15); position: relative; flex: 0 0 auto; }
+.sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: left .15s; }
+.sw.on { background: #3ccf6e; } .sw.on::after { left: 23px; }
+.perk { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.perk .pi { font-size: 24px; }
+.perk b { font-size: 15px; } .perk small { display: block; color: var(--mut); font-size: 12.5px; }
+.perk button { padding: 8px 12px; border-radius: 10px; font-weight: 900; background: linear-gradient(180deg, #ffcf4a, #e89a10); color: #3a2000; }
+.perk button:disabled { opacity: .4; }
+textarea { width: 100%; height: 90px; border-radius: 10px; background: #0d0720; color: #fff; border: 1px solid var(--line); padding: 8px; font-size: 12px; -webkit-user-select: text; user-select: text; }
+#toast { position: fixed; left: 50%; top: calc(var(--sat) + 70px); transform: translateX(-50%) translateY(-20px); opacity: 0; pointer-events: none; z-index: 20; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 14px; background: rgba(30,16,60,.95); box-shadow: inset 0 0 0 1px rgba(255,210,90,.45), 0 8px 24px rgba(0,0,0,.5); font-weight: 700; font-size: 14px; text-align: center; transition: opacity .2s, transform .2s; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="main">
+    <div id="hud">
+      <div id="money"><div id="cash">$0</div><div id="rate">$0/s</div></div>
+      <div class="chip" id="ingotChip" style="display:none">🧈 <span id="ingotN">0</span></div>
+      <button class="hbtn" id="menuBtn" aria-label="Menu">☰</button>
+    </div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="floorTag"></div>
+      <div id="dots"><i></i><i></i><i></i></div>
+      <button class="arrow" id="upBtn"><b>▲</b><span></span></button>
+      <button class="arrow" id="downBtn"><b>▼</b><span></span></button>
+    </div>
+  </div>
+  <div id="panel"><div id="ptitle"></div><div id="cards"></div><div id="tips"></div></div>
+</div>
+<div id="sheetWrap"><div id="sheet"></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   COIN CASCADE: a coin factory, a drop tube, and bubbles that
+   multiply every coin that bounces off them. One file, no libraries.
+   ========================================================= */
+const SAVE_KEY = 'coinCascade.save.v1';
+const W = 400, FH = 720;                      // one floor = 400 x 720 world units
+const FLOORS = [{ name: 'The Mint', icon: '🏭' }, { name: 'Bubble Board', icon: '🫧' }, { name: 'The Vault', icon: '🏦' }];
+const TM = [1, 1.1, 1.2, 1.3, 1.5, 1.8, 2.2, 2.7, 3.3, 4, 5, 6.5, 8, 10, 13, 17, 22, 30, 40, 55, 75];
+const MAXT = TM.length - 1;
+const METALS = [
+  ['Copper', '#f3b27a', '#b9652e', '#6b3213'], ['Bronze', '#e9c27c', '#a87a2c', '#5e4010'], ['Silver', '#f4f7fb', '#aab4c2', '#5d6675'],
+  ['Gold', '#fff2a0', '#e6b220', '#8a5a00'], ['Platinum', '#f2fbff', '#9fd2e6', '#4a7f95'], ['Ruby', '#ffb3c0', '#e0304e', '#7a0b20'],
+  ['Emerald', '#b8ffd6', '#21b866', '#0b5e30'], ['Sapphire', '#b9d4ff', '#2f6de0', '#102f7a'], ['Amethyst', '#e6c4ff', '#9b45e0', '#4a1278'],
+  ['Diamond', '#ffffff', '#bfe9ff', '#6fa9c9'], ['Cosmic', '#ffd6fb', '#7a5cff', '#1a0a4a']];
+const SLOTS = [[200, 250], [125, 360], [275, 360], [70, 490], [200, 490], [330, 490]];   // board pyramid, floor-local
+const SLOT_COST = [0, 0, 0, 150, 2500, 40000];
+const PLACE_ORDER = [0, 1, 2, 4, 3, 5];                                                   // best bubble goes where coins hit most
+const TRAY = [[82, 655], [142, 655], [258, 655], [318, 655], [30, 655], [370, 655]];
+const RB = 30, RT = 22, RC = 11;                                                          // bubble, tray bubble, coin radius
+const BELT_Y = 470, BELT_X0 = 34, BELT_X1 = 336, PRESS_X = 190, HOPPER_X = 58;
+const NOZZLE = [200, FH + 128];
+const PIPE1 = [[336, 459], [352, 470], [362, 492], [362, FH + 36], [356, FH + 62], [330, FH + 82], [270, FH + 92], [222, FH + 96], [204, FH + 106], [200, FH + 128]];
+const PIPE2 = [[200, FH + 628], [200, FH * 2 + 14], [216, FH * 2 + 36], [348, FH * 2 + 40], [366, FH * 2 + 62], [366, FH * 2 + 236], [352, FH * 2 + 262], [304, FH * 2 + 276]];
+const FUNNEL = [[15, FH + 560, 186, FH + 625], [385, FH + 560, 214, FH + 625]];
+const VAULT = { x0: 52, x1: 348, y0: FH * 2 + 300, y1: FH * 2 + 610 };
+const G = 1500;
+const TUNE = { b: 1.35, k0: 30, k1: 60, j: 5 };
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return n < 10 && n % 1 ? (Math.floor(n * 10) / 10).toString() : Math.floor(n).toString();
+  const e = Math.floor(Math.log10(n) / 3);
+  if (e >= SUF.length) return n.toExponential(2).replace('+', '');
+  const v = n / Math.pow(1000, e);
+  return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : Math.floor(v).toString()) + SUF[e];
+}
+const fm = n => '$' + fmt(n);
+function dur(s) { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + m + 'm' : m ? m + 'm ' + (s % 60) + 's' : s + 's'; }
+
+// ---------- state & saving ----------
+function defaultState() {
+  return { v: 1, cash: 0, runEarned: 0, totalEarned: 0, coinLvl: 1, speedLvl: 0, dblLvl: 0, luckLvl: 0, qualLvl: 0, bought: 0,
+    slots: [0, 0, 0, 0, 0, 0], unlocked: [1, 1, 1, 0, 0, 0], tray: [0, 0, 0, 0, 0, 0],
+    ingots: 0, ingotsTotal: 0, perks: { start: 0, belt: 0, bubbles: 0, tray: 0, night: 0, lucky: 0 },
+    stats: { minted: 0, landed: 0, manual: 0, best: 0, melts: 0, merges: 0, playSec: 0 },
+    settings: { sound: true, vibe: true }, ema: 1, lastSeen: Date.now(), seenIntro: false, hints: {} };
+}
+let S = defaultState();
+function num(v, d, lo = 0, hi = 1e300) { return typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : d; }
+function mergeState(p) {
+  const d = defaultState();
+  if (!p || typeof p !== 'object') return d;
+  const o = d;
+  for (const k of ['cash', 'runEarned', 'totalEarned', 'ema', 'ingots', 'ingotsTotal']) o[k] = num(p[k], d[k]);
+  o.coinLvl = Math.floor(num(p.coinLvl, 1, 1, 5000)); o.speedLvl = Math.floor(num(p.speedLvl, 0, 0, 14));
+  for (const k of ['dblLvl', 'luckLvl', 'qualLvl']) o[k] = Math.floor(num(p[k], 0, 0, 10));
+  o.bought = Math.floor(num(p.bought, 0, 0, 1e6));
+  for (const k of ['slots', 'tray']) if (Array.isArray(p[k])) for (let i = 0; i < 6; i++) o[k][i] = Math.floor(num(p[k][i], 0, 0, MAXT));
+  if (Array.isArray(p.unlocked)) for (let i = 0; i < 6; i++) o.unlocked[i] = i < 3 || p.unlocked[i] ? 1 : 0;
+  if (p.perks) for (const k in o.perks) o.perks[k] = Math.floor(num(p.perks[k], 0, 0, 10));
+  if (p.stats) for (const k in o.stats) o.stats[k] = num(p.stats[k], 0);
+  if (p.settings) { o.settings.sound = p.settings.sound !== false; o.settings.vibe = p.settings.vibe !== false; }
+  o.lastSeen = num(p.lastSeen, Date.now(), 0, Date.now());
+  o.seenIntro = !!p.seenIntro; o.hints = p.hints && typeof p.hints === 'object' ? p.hints : {};
+  for (let i = 0; i < 6; i++) if (!o.unlocked[i]) o.slots[i] = 0;
+  return o;
+}
+function save() {
+  S.lastSeen = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage full or blocked */ }
+}
+function load() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) S = mergeState(JSON.parse(raw)); } catch (e) { S = defaultState(); }
+}
+
+// ---------- economy ----------
+const ingotBonus = () => 1 + 0.1 * S.ingotsTotal;
+const metalOf = L => Math.min(METALS.length - 1, Math.floor((L - 1) / 10));
+const coinBase = (L = S.coinLvl) => L * Math.pow(2, Math.floor((L - 1) / 10)) * ingotBonus();
+const interval = () => Math.max(0.25, Math.pow(0.9, S.speedLvl));
+const dblChance = () => 0.05 * S.dblLvl;
+const luckChance = () => 0.01 * S.luckLvl + 0.02 * S.perks.lucky;
+const trayCount = () => 4 + S.perks.tray;
+const UPS = {
+  coin: { f: 0, ic: '🪙', nm: 'Coin Value', max: 5000, lv: () => S.coinLvl, cost: () => 15 * Math.pow(1.45, S.coinLvl - 1),
+    ds: () => `${fm(coinBase())} → ${fm(coinBase(S.coinLvl + 1))} coins` + (metalOf(S.coinLvl + 1) > metalOf(S.coinLvl) ? ` (${METALS[metalOf(S.coinLvl + 1)][0]}!)` : ''), buy: () => { S.coinLvl++; } },
+  speed: { f: 0, ic: '⚙️', nm: 'Press Speed', max: 14, lv: () => S.speedLvl, cost: () => 60 * Math.pow(2.6, S.speedLvl),
+    ds: () => S.speedLvl >= 14 ? `A coin every ${interval().toFixed(2)}s` : `Every ${interval().toFixed(2)}s → ${Math.max(0.25, Math.pow(0.9, S.speedLvl + 1)).toFixed(2)}s`, buy: () => { S.speedLvl++; } },
+  dbl: { f: 0, ic: '✌️', nm: 'Double Stamp', max: 10, lv: () => S.dblLvl, cost: () => 250 * Math.pow(2.7, S.dblLvl),
+    ds: () => `${Math.round(dblChance() * 100)}% → ${Math.round(dblChance() * 100) + 5}% chance of 2 coins`, buy: () => { S.dblLvl++; } },
+  luck: { f: 0, ic: '🍀', nm: 'Lucky Coins', max: 10, lv: () => S.luckLvl, cost: () => 500 * Math.pow(2.9, S.luckLvl),
+    ds: () => `${Math.round(luckChance() * 100)}% → ${Math.round(luckChance() * 100) + 1}% chance of a ×10 coin`, buy: () => { S.luckLvl++; } },
+  bubble: { f: 1, ic: '🫧', nm: 'Buy Bubble', max: 1e9, lv: () => 0, cost: () => 10 * Math.pow(1.13, S.bought),
+    ds: () => `A ×${TM[1 + S.perks.bubbles]} bubble` + (S.qualLvl ? ` (${S.qualLvl * 8}% chance ×${TM[Math.min(MAXT, 2 + S.perks.bubbles)]})` : ''), buy: () => buyBubble() },
+  slot: { f: 1, ic: '🔓', nm: 'Unlock Slot', max: 1, lv: () => S.unlocked.indexOf(0) < 0 ? 1 : 0, cost: () => SLOT_COST[Math.max(0, S.unlocked.indexOf(0))],
+    ds: () => `Open slot ${S.unlocked.indexOf(0) + 1} of 6 on the board`, buy: () => { const i = S.unlocked.indexOf(0); if (i >= 0) { S.unlocked[i] = 1; flashSlot(i); } } },
+  qual: { f: 1, ic: '💎', nm: 'Bubble Quality', max: 10, lv: () => S.qualLvl, cost: () => 400 * Math.pow(3.2, S.qualLvl),
+    ds: () => `${S.qualLvl * 8}% → ${S.qualLvl * 8 + 8}% chance new bubbles are a tier higher`, buy: () => { S.qualLvl++; } },
+};
+const PERKS = [
+  { id: 'start', ic: '🏁', nm: 'Head Start', max: 5, ds: 'Start each run with Coin Value +5 levels' },
+  { id: 'belt', ic: '⚡', nm: 'Fast Belt', max: 5, ds: 'Start each run with Press Speed +2 levels' },
+  { id: 'bubbles', ic: '🫧', nm: 'Big Bubbles', max: 4, ds: 'Bought bubbles come one tier higher' },
+  { id: 'tray', ic: '🧺', nm: 'Bigger Tray', max: 2, ds: '+1 spot in the bubble tray' },
+  { id: 'night', ic: '🌙', nm: 'Night Shift', max: 2, ds: 'Offline earnings +25% and +4h max time' },
+  { id: 'lucky', ic: '🍀', nm: 'Lucky Charm', max: 5, ds: '+2% chance of ×10 lucky coins' },
+];
+const perkCost = l => Math.ceil(2 * Math.pow(2.2, l));
+const ingotsFor = e => Math.floor(Math.sqrt(e / 1e6));
+
+function earn(v) {
+  if (!(v > 0) || !isFinite(v)) return;
+  S.cash = Math.min(1e300, S.cash + v); S.runEarned = Math.min(1e300, S.runEarned + v); S.totalEarned = Math.min(1e300, S.totalEarned + v);
+  earnLog.push([now, v]);
+}
+const earnLog = [];
+function incomeRate() {
+  while (earnLog.length && earnLog[0][0] < now - 10) earnLog.shift();
+  let s = 0; for (const e of earnLog) s += e[1];
+  return s / Math.min(10, Math.max(1, now - startT));
+}
+const rateEst = () => (1 / interval()) * (1 + dblChance()) * (1 + 9 * luckChance()) * S.ema;
+
+// ---------- audio & haptics ----------
+let AC = null; const lastSnd = {};
+function unlockAudio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(f, d, type = 'sine', vol = 0.05, f2 = 0, delay = 0) {
+  if (!AC || !S.settings.sound) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.02);
+}
+function sfx(k, x = 0) {
+  if (!AC || !S.settings.sound) return;
+  const t = performance.now(), gap = { clink: 45, boing: 35, stamp: 70, tap: 40 }[k] || 0;
+  if (gap && t - (lastSnd[k] || 0) < gap) return; lastSnd[k] = t;
+  if (k === 'clink') { const p = 1 + x * 0.04; tone(2100 * p, 0.12, 'sine', 0.045); tone(3150 * p, 0.09, 'sine', 0.025, 0, 0.012); }
+  else if (k === 'boing') tone(260 + x * 38, 0.16, 'sine', 0.06, 520 + x * 60);
+  else if (k === 'stamp') { tone(110, 0.09, 'square', 0.035, 55); tone(1800, 0.05, 'triangle', 0.02, 0, 0.02); }
+  else if (k === 'lucky') [0, 0.07, 0.14, 0.21].forEach((d, i) => tone(880 * [1, 1.26, 1.5, 2][i], 0.18, 'triangle', 0.05, 0, d));
+  else if (k === 'merge') [0, 0.06, 0.12].forEach((d, i) => tone(520 * [1, 1.33, 1.78][i], 0.16, 'sine', 0.06, 0, d));
+  else if (k === 'buy') tone(660, 0.1, 'triangle', 0.05, 990);
+  else if (k === 'nope') tone(160, 0.14, 'sawtooth', 0.03, 110);
+  else if (k === 'tap') tone(900, 0.04, 'triangle', 0.03);
+  else if (k === 'melt') { tone(90, 0.9, 'sawtooth', 0.05, 40); [0, .15, .3, .45].forEach((d, i) => tone(400 * (i + 1), 0.3, 'sine', 0.04, 0, 0.5 + d)); }
+}
+function buzz(ms) { if (S.settings.vibe && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} }
+
+// ---------- world entities ----------
+let coins = [], parts = [], pops = [], pile = [];
+const wob = [0, 0, 0, 0, 0, 0], twob = [0, 0, 0, 0, 0, 0], slotFlash = [0, 0, 0, 0, 0, 0];
+let pressT = 0, mintT = 0, now = 0, startT = 0, floor = 1, camY = FH, lastManual = 0;
+const PRESS_DUR = 0.14;
+function pathLen(P) { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; }
+const P1L = pathLen(PIPE1), P2L = pathLen(PIPE2);
+function pathAt(P, s, out) {
+  for (let i = 1; i < P.length; i++) {
+    const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (s <= l || i === P.length - 1) { const k = l ? clamp(s / l, 0, 1) : 0; out.x = P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k; out.y = P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k; return; }
+    s -= l;
+  }
+}
+function newCoin(x, y, mode) { return { x, y, vx: 0, vy: 0, mode, s: 0, val: 0, metal: 0, lucky: false, stamped: false, hits: 0, age: 0, manual: false, spin: rand(0, 6) }; }
+function stamp(c) {
+  c.stamped = true; c.metal = metalOf(S.coinLvl);
+  c.lucky = Math.random() < luckChance(); c.val = coinBase() * (c.lucky ? 10 : 1); c.base = c.val;
+  S.stats.minted++;
+  pressT = PRESS_DUR;
+  if (floor === 0) { sfx(c.lucky ? 'lucky' : 'stamp'); burst(c.x, c.y - 6, c.lucky ? '#fff27a' : '#ffe2a0', c.lucky ? 16 : 6, 120); }
+}
+function spawnBlank(off) { coins.push(newCoin(HOPPER_X + off, BELT_Y - RC, 'belt')); }
+function manualStamp(x, y) {
+  if (now - lastManual < 0.1) return; lastManual = now;
+  if (floor === 0) { const c = newCoin(PRESS_X, BELT_Y - RC, 'belt'); c.manual = true; coins.push(c); stamp(c); }
+  else { const c = newCoin(NOZZLE[0] + rand(-4, 4), NOZZLE[1], 'fall'); c.manual = true; stamp(c); c.vy = 90; coins.push(c); sfx('tap'); burst(NOZZLE[0], NOZZLE[1], '#ffe9a8', 6, 90); }
+  S.stats.manual++; buzz(6);
+}
+function burst(x, y, col, n, sp) {
+  for (let i = 0; i < n && parts.length < 320; i++) { const a = rand(0, Math.PI * 2), v = rand(sp * 0.3, sp); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, t: 0, life: rand(0.35, 0.7), col, sz: rand(1.5, 3.2) }); }
+}
+function pop(x, y, txt, col, size = 15, life = 0.9) { if (pops.length < 60) pops.push({ x, y, txt, col, size, t: 0, life }); }
+
+// ---------- update ----------
+const _p = { x: 0, y: 0 };
+function update(dt) {
+  now += dt; S.stats.playSec += dt;
+  // the mint stamps on a steady beat
+  mintT += dt;
+  const iv = interval();
+  let guard = 0;
+  while (mintT >= iv && guard++ < 8) { mintT -= iv; spawnBlank(0); if (Math.random() < dblChance()) spawnBlank(-30); }
+  if (mintT > iv) mintT = 0;
+  const belt = Math.max(130, 66 / iv);
+  if (pressT > 0) pressT = Math.max(0, pressT - dt);
+  let inPipe1 = -1e9;                                     // keep coins in the tube from overlapping
+  for (let i = 0; i < coins.length; i++) {
+    const c = coins[i]; c.age += dt; c.spin += dt * 6;
+    if (c.mode === 'belt') {
+      c.x += belt * dt;
+      if (!c.stamped && c.x >= PRESS_X) stamp(c);
+      if (c.x >= BELT_X1) { c.mode = 'pipe'; c.s = 0; c.age = 0; }
+    }
+  }
+  // tube 1: coins slide down in order (oldest first)
+  for (let i = 0; i < coins.length; i++) {
+    const c = coins[i]; if (c.mode !== 'pipe') continue;
+    let s = c.s + 560 * dt; if (s > inPipe1 - 23 && inPipe1 > -1e8) s = Math.max(c.s, inPipe1 - 23);
+    c.s = s; inPipe1 = c.s;
+    if (c.s >= P1L) { c.mode = 'fall'; c.x = NOZZLE[0] + rand(-TUNE.j, TUNE.j); c.y = NOZZLE[1]; c.vx = rand(-18, 18); c.vy = 120; c.age = 0; if (floor === 1) sfx('tap'); }
+    else { pathAt(PIPE1, c.s, _p); c.x = _p.x; c.y = _p.y; }
+  }
+  // board physics
+  const steps = Math.max(1, Math.ceil(dt / 0.006)), h = dt / steps;
+  for (let k = 0; k < steps; k++) for (const c of coins) if (c.mode === 'fall') boardStep(c, h);
+  for (const c of coins) {
+    if (c.mode === 'fall') {
+      if (c.age > 7 && Math.abs(c.vx) + Math.abs(c.vy) < 40) { c.vx += rand(-120, 120); c.vy -= 80; }
+      if (c.age > 12 || c.y > FH + 700) { c.mode = 'pipe2'; c.s = 0; }
+    } else if (c.mode === 'pipe2') {
+      c.s += 700 * dt;
+      if (c.s >= P2L) { c.mode = 'drop'; c.x = 300 + rand(-4, 4); c.y = FH * 2 + 286; c.vx = rand(-230, 40); c.vy = 120; }
+      else { pathAt(PIPE2, c.s, _p); c.x = _p.x; c.y = _p.y; }
+    } else if (c.mode === 'drop') {
+      c.vy += G * dt; c.x += c.vx * dt; c.y += c.vy * dt;
+      if (c.x < VAULT.x0 + 16) { c.x = VAULT.x0 + 16; c.vx = Math.abs(c.vx) * 0.5; }
+      if (c.x > VAULT.x1 - 16) { c.x = VAULT.x1 - 16; c.vx = -Math.abs(c.vx) * 0.5; }
+      const sy = pileY(c.x);
+      if (c.y >= sy) land(c, sy);
+    }
+  }
+  coins = coins.filter(c => c.mode !== 'done');
+  // effects
+  for (const p of parts) { p.t += dt; p.vy += 600 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  parts = parts.filter(p => p.t < p.life);
+  for (const p of pops) { p.t += dt; p.y -= 34 * dt; }
+  pops = pops.filter(p => p.t < p.life);
+  for (let i = 0; i < 6; i++) { wob[i] = Math.max(0, wob[i] - dt * 3); twob[i] = Math.max(0, twob[i] - dt * 3); slotFlash[i] = Math.max(0, slotFlash[i] - dt); }
+  camY += (floor * FH - camY) * (1 - Math.exp(-dt * 11));
+  if (Math.abs(camY - floor * FH) < 0.3) camY = floor * FH;
+}
+function boardStep(c, h) {
+  c.vy += G * h; c.vx *= 1 - 0.15 * h;
+  c.x += c.vx * h; c.y += c.vy * h;
+  const ly = c.y - FH;
+  if (ly > 120 && ly < 640) {
+    if (c.x < 15 + RC) { c.x = 15 + RC; c.vx = Math.abs(c.vx) * 0.5; }
+    if (c.x > 385 - RC) { c.x = 385 - RC; c.vx = -Math.abs(c.vx) * 0.5; }
+  }
+  for (let i = 0; i < 6; i++) {
+    const t = S.slots[i]; if (!t || !S.unlocked[i]) continue;
+    const bx = SLOTS[i][0], by = SLOTS[i][1] + FH, dx = c.x - bx, dy = c.y - by, rr = RB + RC, d2 = dx * dx + dy * dy;
+    if (d2 >= rr * rr) continue;
+    const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d;
+    c.x = bx + nx * rr; c.y = by + ny * rr;
+    const vn = c.vx * nx + c.vy * ny;
+    if (vn < 0) { c.vx -= TUNE.b * vn * nx; c.vy -= TUNE.b * vn * ny; }
+    if (Math.abs(c.vx) < 45) c.vx += (Math.abs(nx) > 0.08 ? Math.sign(nx) : (Math.random() < 0.5 ? -1 : 1)) * rand(TUNE.k0, TUNE.k1);
+    const bit = 1 << i;
+    if (!(c.hits & bit)) {
+      c.hits |= bit; c.val *= TM[t]; wob[i] = 1;
+      if (floor === 1 || Math.abs(camY - FH) < FH * 0.6) { sfx('boing', t); pop(bx, by - RB - 6, '×' + TM[t], tierCol(t, 72), 15 + Math.min(8, t), 0.8); burst(c.x, c.y, tierCol(t, 70), 5, 110); }
+    }
+  }
+  for (const f of FUNNEL) {
+    const ax = f[0], ay = f[1], bx = f[2], by = f[3], ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey;
+    const k = clamp(((c.x - ax) * ex + (c.y - ay) * ey) / l2, 0, 1), px = ax + ex * k, py = ay + ey * k, dx = c.x - px, dy = c.y - py, d2 = dx * dx + dy * dy;
+    if (d2 >= RC * RC) continue;
+    const d = Math.sqrt(d2) || 0.01, nx = dx / d, ny = dy / d;
+    c.x = px + nx * RC; c.y = py + ny * RC;
+    const vn = c.vx * nx + c.vy * ny; if (vn < 0) { c.vx -= 1.25 * vn * nx; c.vy -= 1.25 * vn * ny; }
+    c.vx += (200 - c.x > 0 ? 1 : -1) * 260 * h;
+  }
+  if (c.y > FH + 626 && Math.abs(c.x - 200) < 24) { c.mode = 'pipe2'; c.s = 0; }
+}
+function pileH() { return 26 + 230 * Math.min(1, Math.log10(1 + S.stats.landed) / 5); }
+function pileY(x) { const k = (x - 200) / 150; return VAULT.y1 - pileH() * Math.max(0.12, 1 - k * k * 0.85); }
+function land(c, y) {
+  c.mode = 'done';
+  const v = c.val;
+  earn(v); S.stats.landed++; if (v > S.stats.best) S.stats.best = v;
+  if (!c.manual) S.ema = S.ema * 0.97 + (c.lucky ? v / 10 : v) * 0.03;
+  pile.push({ x: c.x, y: y - 3, m: c.metal, l: c.lucky, a: rand(-0.5, 0.5) }); if (pile.length > 46) pile.shift();
+  if (floor === 2 || Math.abs(camY - FH * 2) < FH * 0.6) { sfx('clink', c.metal); pop(c.x, y - 16, '+' + fm(v), c.lucky ? '#fff27a' : '#7dffa6', 14 + Math.min(10, Math.log10(1 + c.hits) * 6)); burst(c.x, y - 4, '#ffe39a', 4, 90); }
+}
+
+// ---------- bubbles: buy, move, merge ----------
+let drag = null, sel = null;
+const getT = l => l.k === 's' ? S.slots[l.i] : S.tray[l.i];
+const setT = (l, t) => { if (l.k === 's') S.slots[l.i] = t; else S.tray[l.i] = t; };
+const locPos = l => l.k === 's' ? [SLOTS[l.i][0], SLOTS[l.i][1] + FH] : [TRAY[l.i][0], TRAY[l.i][1] + FH];
+function locAt(x, y, r = 40) {
+  let best = null, bd = r * r;
+  for (let i = 0; i < 6; i++) { const d = (x - SLOTS[i][0]) ** 2 + (y - SLOTS[i][1] - FH) ** 2; if (d < bd) { bd = d; best = { k: 's', i }; } }
+  for (let i = 0; i < trayCount(); i++) { const d = (x - TRAY[i][0]) ** 2 + (y - TRAY[i][1] - FH) ** 2; if (d < bd * 0.8) { bd = d; best = { k: 't', i }; } }
+  return best;
+}
+function freeSpot() {
+  for (let i = 0; i < trayCount(); i++) if (!S.tray[i]) return { k: 't', i };
+  for (const i of PLACE_ORDER) if (S.unlocked[i] && !S.slots[i]) return { k: 's', i };
+  return null;
+}
+function buyBubble(at) {
+  const spot = at || freeSpot();
+  if (!spot) { toast('No room! Merge two matching bubbles first (or tap ✨ Auto-merge).'); sfx('nope'); return false; }
+  const t = Math.min(MAXT, 1 + S.perks.bubbles + (Math.random() < S.qualLvl * 0.08 ? 1 : 0));
+  setT(spot, t); S.bought++;
+  if (spot.k === 's') wob[spot.i] = 1; else twob[spot.i] = 1;
+  const [x, y] = locPos(spot); burst(x, y, tierCol(t, 70), 10, 120); pop(x, y - 30, '×' + TM[t], tierCol(t, 75), 16);
+  hintMerge();
+  return true;
+}
+function moveBubble(a, b) {
+  if (!b || (a.k === b.k && a.i === b.i)) return;
+  if (b.k === 's' && !S.unlocked[b.i]) { toast('That slot is locked. Tap it to unlock.'); sfx('nope'); return; }
+  const ta = getT(a), tb = getT(b);
+  if (!ta) return;
+  if (tb === ta && ta < MAXT) {
+    setT(b, ta + 1); setT(a, 0); S.stats.merges++;
+    const [x, y] = locPos(b); burst(x, y, tierCol(ta + 1, 72), 24, 200); pop(x, y - 34, 'Merged! ×' + TM[ta + 1], '#fff', 17, 1.1);
+    sfx('merge'); buzz(18);
+    if (b.k === 's') wob[b.i] = 1.4; else twob[b.i] = 1.4;
+    if (!S.hints.merged) { S.hints.merged = 1; }
+  } else { setT(b, ta); setT(a, tb); if (b.k === 's') wob[b.i] = 0.7; else twob[b.i] = 0.7; sfx('tap'); }
+  refreshPanel(); save();
+}
+function autoArrange() {
+  const all = [];
+  for (let i = 0; i < 6; i++) if (S.unlocked[i] && S.slots[i]) { all.push(S.slots[i]); S.slots[i] = 0; }
+  for (let i = 0; i < trayCount(); i++) if (S.tray[i]) { all.push(S.tray[i]); S.tray[i] = 0; }
+  let merged = 0, again = true;
+  while (again) {
+    again = false; all.sort((a, b) => a - b);
+    for (let i = 0; i + 1 < all.length; i++) if (all[i] === all[i + 1] && all[i] < MAXT) { all.splice(i, 2, all[i] + 1); merged++; again = true; break; }
+  }
+  all.sort((a, b) => b - a);
+  let j = 0;
+  for (const i of PLACE_ORDER) if (S.unlocked[i] && j < all.length) { S.slots[i] = all[j++]; wob[i] = 1; }
+  for (let i = 0; i < trayCount() && j < all.length; i++) { S.tray[i] = all[j++]; twob[i] = 1; }
+  S.stats.merges += merged;
+  sfx(merged ? 'merge' : 'tap'); buzz(12);
+  toast(merged ? `✨ ${merged} merge${merged > 1 ? 's' : ''}, best bubbles moved to the top` : '✨ Bubbles arranged, best at the top');
+  save();
+}
+function tapLoc(l) {
+  if (l.k === 's' && !S.unlocked[l.i]) {
+    if (S.unlocked.indexOf(0) !== l.i) { toast('Unlock the slots in order: tap the next 🔒 slot.'); sfx('nope'); return; }
+    tryBuy('slot'); return;
+  }
+  if (sel) { if (sel.k === l.k && sel.i === l.i) { sel = null; return; } moveBubble(sel, l); sel = null; return; }
+  if (getT(l)) { sel = l; sfx('tap'); return; }
+  tryBuy('bubble', l);
+}
+function flashSlot(i) { slotFlash[i] = 1; wob[i] = 1; const [x, y] = [SLOTS[i][0], SLOTS[i][1] + FH]; burst(x, y, '#ffd25a', 22, 180); }
+
+function tryBuy(k, at) {
+  const u = UPS[k]; if (u.lv() >= u.max) return;
+  const c = u.cost();
+  if (S.cash < c) { sfx('nope'); toast(`Need ${fm(c)} (you have ${fm(S.cash)})`); return; }
+  if (k === 'bubble') { if (!freeSpot() && !at) { buyBubble(); return; } S.cash -= c; buyBubble(at); }
+  else { S.cash -= c; u.buy(); }
+  sfx('buy'); buzz(8); refreshPanel(); save();
+}
+
+// ---------- melt down ----------
+function doMelt() {
+  const g = ingotsFor(S.runEarned); if (g < 1) return;
+  S.ingots += g; S.ingotsTotal += g; S.stats.melts++;
+  Object.assign(S, { cash: 0, runEarned: 0, coinLvl: 1 + 5 * S.perks.start, speedLvl: Math.min(14, 2 * S.perks.belt), dblLvl: 0, luckLvl: 0, qualLvl: 0, bought: 0,
+    slots: [0, 0, 0, 0, 0, 0], unlocked: [1, 1, 1, 0, 0, 0], tray: [0, 0, 0, 0, 0, 0] });
+  S.ema = coinBase(); coins = []; pile = []; sel = null; drag = null;
+  sfx('melt'); buzz(60); save(); closeSheet(); goFloor(0); refreshPanel();
+  toast(`🔥 Melted into ${g} Gold Ingot${g > 1 ? 's' : ''}! Every coin is now worth +${Math.round((ingotBonus() - 1) * 100)}%`);
+}
+
+// ---------- drawing ----------
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let VW = 0, VH = 0, DPR = 1, SC = 1, OX = 0, OY = 0, dprCap = 2, slowT = 0, ftAvg = 16;
+function resize() {
+  const app = $('#app'), wide = innerWidth >= 640 && innerWidth / innerHeight > 0.82;
+  app.classList.toggle('wide', wide);
+  const r = $('#stage').getBoundingClientRect();
+  VW = Math.max(1, r.width); VH = Math.max(1, r.height); DPR = Math.min(dprCap, window.devicePixelRatio || 1);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  SC = Math.min(VW / W, VH / FH); OX = (VW - W * SC) / 2; OY = (VH - FH * SC) / 2;
+  const st = $('#stage'); st.classList.toggle('compact', VH < 620); st.classList.toggle('side', VH < 620 && OX > 70);
+  renderPanel();
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function tierCol(t, l = 60) { return `hsl(${(205 - t * 31 + 720) % 360}, ${t >= 11 ? 100 : 85}%, ${l}%)`; }
+const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+// pre-rendered sprites (fast to draw many times)
+const coinSpr = [], bubSpr = [];
+function makeCoinSprite(m, lucky) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), M = METALS[m];
+  const gr = g.createRadialGradient(24, 22, 4, 32, 32, 31); gr.addColorStop(0, M[1]); gr.addColorStop(0.6, M[2]); gr.addColorStop(1, M[3]);
+  g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill();
+  g.lineWidth = 3; g.strokeStyle = M[3]; g.stroke();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.arc(32, 32, 23, 0, 7); g.stroke();
+  for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(32 + Math.cos(a) * 27, 32 + Math.sin(a) * 27); g.lineTo(32 + Math.cos(a) * 30, 32 + Math.sin(a) * 30); g.stroke(); }
+  if (lucky) { g.strokeStyle = '#fff6a8'; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.stroke(); }
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(23, 19, 9, 5, -0.6, 0, 7); g.fill();
+  return c;
+}
+function makeBlank() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(24, 22, 4, 32, 32, 31); gr.addColorStop(0, '#e6e9ee'); gr.addColorStop(1, '#7d8592');
+  g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.strokeStyle = '#59606b'; g.lineWidth = 3; g.stroke(); return c;
+}
+let blankSpr;
+function makeBubbleSprite(t) {
+  const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(36, 32, 6, 48, 48, 46); gr.addColorStop(0, tierCol(t, 88)); gr.addColorStop(0.45, tierCol(t, 62)); gr.addColorStop(1, tierCol(t, 30));
+  g.fillStyle = gr; g.beginPath(); g.arc(48, 48, 44, 0, 7); g.fill();
+  g.lineWidth = 3; g.strokeStyle = tierCol(t, 85); g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(34, 28, 14, 8, -0.6, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(64, 66, 6, 0, 7); g.fill();
+  return c;
+}
+function buildSprites() {
+  for (let m = 0; m < METALS.length; m++) coinSpr[m] = [makeCoinSprite(m, false), makeCoinSprite(m, true)];
+  blankSpr = makeBlank();
+  for (let t = 1; t <= MAXT; t++) bubSpr[t] = makeBubbleSprite(t);
+}
+function drawCoin(c) {
+  const r = RC * (c.mode === 'belt' && !c.stamped ? 1 : 1) * (c.lucky ? 1.12 : 1);
+  if (c.lucky) { ctx.fillStyle = 'rgba(255,240,120,.25)'; ctx.beginPath(); ctx.arc(c.x, c.y, r + 6 + Math.sin(now * 12) * 2, 0, 7); ctx.fill(); }
+  const sq = c.mode === 'fall' || c.mode === 'drop' ? Math.abs(Math.cos(c.spin)) * 0.75 + 0.25 : 1;
+  const img = c.stamped ? coinSpr[c.metal][c.lucky ? 1 : 0] : blankSpr;
+  ctx.drawImage(img, c.x - r * sq, c.y - r, r * 2 * sq, r * 2);
+  if (c.stamped && sq > 0.7 && SC * r > 7) {
+    ctx.fillStyle = METALS[c.metal][3]; ctx.font = `900 ${c.base >= 1000 ? 7 : 8.5}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(fm(c.base), c.x, c.y + 0.5);
+  }
+}
+function drawBubble(x, y, t, r, w, dim) {
+  const s = 1 + Math.sin(w * 18) * 0.12 * w;
+  ctx.globalAlpha = dim ? 0.35 : 1;
+  if (t >= 6) { ctx.strokeStyle = tierCol(t, 75); ctx.globalAlpha *= 0.5; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r * s + 5 + Math.sin(now * 3 + t) * 1.5, 0, 7); ctx.stroke(); ctx.globalAlpha = dim ? 0.35 : 1; }
+  if (t >= 11) for (let i = 0; i < 4; i++) { const a = now * 1.6 + i * Math.PI / 2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + Math.cos(a) * (r + 7), y + Math.sin(a) * (r + 7), 1.8, 0, 7); ctx.fill(); }
+  ctx.drawImage(bubSpr[t], x - r * s, y - r * s, r * 2 * s, r * 2 * s);
+  ctx.font = `900 ${r > 25 ? 15 : 12}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(20,6,40,.75)'; const tx = '×' + TM[t];
+  ctx.strokeText(tx, x, y + 1); ctx.fillStyle = '#fff'; ctx.fillText(tx, x, y + 1);
+  ctx.globalAlpha = 1;
+}
+function sock(x, y, r, dash) {
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 2; if (dash) ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.arc(x, y, r + 1, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawPipe(P, front) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) ctx.lineTo(P[i][0], P[i][1]);
+  if (!front) { ctx.strokeStyle = '#2a3a52'; ctx.lineWidth = 32; ctx.stroke(); ctx.strokeStyle = 'rgba(150,210,255,.16)'; ctx.lineWidth = 26; ctx.stroke(); }
+  else { ctx.strokeStyle = 'rgba(200,235,255,.22)'; ctx.lineWidth = 4; ctx.save(); ctx.translate(-8, 0); ctx.stroke(); ctx.restore(); }
+}
+function drawMint(y0, xl, xr) {
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + FH); g.addColorStop(0, '#16303a'); g.addColorStop(1, '#0d1b24');
+  ctx.fillStyle = g; ctx.fillRect(xl, y0, xr - xl, FH);
+  ctx.strokeStyle = 'rgba(255,255,255,.04)'; ctx.lineWidth = 1;
+  for (let x = Math.floor(xl / 40) * 40; x < xr; x += 40) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y0 + FH); ctx.stroke(); }
+  for (let y = 0; y < FH; y += 40) { ctx.beginPath(); ctx.moveTo(xl, y0 + y); ctx.lineTo(xr, y0 + y); ctx.stroke(); }
+  // lamps
+  for (const lx of [90, 200, 310]) { const lg = ctx.createRadialGradient(lx, y0 + 120, 4, lx, y0 + 120, 130); lg.addColorStop(0, 'rgba(255,200,120,.22)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = lg; ctx.fillRect(lx - 130, y0 - 10, 260, 260); ctx.fillStyle = '#ffd98a'; ctx.fillRect(lx - 10, y0 + 112, 20, 5); }
+  // sign
+  ctx.fillStyle = '#26131a'; rr(70, y0 + 52, 260, 66, 12); ctx.fill(); ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffcf6a'; ctx.font = `900 24px ${FONT}`; ctx.fillText('THE MINT', 200, y0 + 75);
+  const M = METALS[metalOf(S.coinLvl)];
+  ctx.fillStyle = '#f0e2c6'; ctx.font = `800 13px ${FONT}`; ctx.fillText(`Stamping ${fm(coinBase())} ${M[0]} coins`, 200, y0 + 100);
+  // gears on the wall
+  for (const [gx, gy, gr2, sp] of [[46, 210, 26, 1], [88, 245, 16, -1.6], [352, 220, 22, -1.2]]) {
+    ctx.save(); ctx.translate(gx, y0 + gy); ctx.rotate(now * sp * (0.6 / interval())); ctx.fillStyle = '#2d4652';
+    for (let i = 0; i < 8; i++) { ctx.rotate(Math.PI / 4); ctx.fillRect(-4, -gr2 - 5, 8, 8); }
+    ctx.beginPath(); ctx.arc(0, 0, gr2, 0, 7); ctx.fill(); ctx.fillStyle = '#16303a'; ctx.beginPath(); ctx.arc(0, 0, gr2 * 0.35, 0, 7); ctx.fill(); ctx.restore();
+  }
+  // hopper of blanks
+  ctx.fillStyle = '#3b4b5c'; ctx.beginPath(); ctx.moveTo(20, y0 + 330); ctx.lineTo(100, y0 + 330); ctx.lineTo(72, y0 + 430); ctx.lineTo(46, y0 + 430); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#6b7f94'; ctx.lineWidth = 2; ctx.stroke();
+  for (let i = 0; i < 9; i++) ctx.drawImage(blankSpr, 28 + (i % 3) * 18 + (i > 5 ? 9 : 0), y0 + 300 + Math.floor(i / 3) * 10 - (i > 5 ? 0 : 0), 20, 20);
+  ctx.fillStyle = '#9fb0c2'; ctx.font = `800 10px ${FONT}`; ctx.fillText('BLANKS', 60, y0 + 345);
+  // belt
+  const belt = Math.max(130, 66 / interval());
+  ctx.fillStyle = '#1c232c'; rr(BELT_X0 - 8, y0 + BELT_Y, BELT_X1 - BELT_X0 + 16, 22, 11); ctx.fill();
+  ctx.save(); rr(BELT_X0 - 8, y0 + BELT_Y, BELT_X1 - BELT_X0 + 16, 22, 11); ctx.clip();
+  ctx.fillStyle = '#2f3b48'; const off = (now * belt) % 20;
+  for (let x = BELT_X0 - 20 + off; x < BELT_X1 + 10; x += 20) ctx.fillRect(x, y0 + BELT_Y + 2, 9, 7);
+  ctx.restore();
+  for (const wx of [BELT_X0 + 4, BELT_X1 - 4]) { ctx.save(); ctx.translate(wx, y0 + BELT_Y + 11); ctx.rotate(now * belt / 11); ctx.fillStyle = '#596a7b'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#1c232c'; ctx.fillRect(-1.5, -8, 3, 16); ctx.restore(); }
+  // legs and floor
+  ctx.fillStyle = '#25313d'; for (const lx of [60, 190, 310]) ctx.fillRect(lx - 5, y0 + BELT_Y + 22, 10, 140);
+  ctx.fillStyle = '#0a141b'; ctx.fillRect(xl, y0 + 640, xr - xl, 80);
+  ctx.fillStyle = '#1a2a33'; ctx.fillRect(xl, y0 + 636, xr - xl, 6);
+  // tap hint
+  if (S.stats.manual < 12) { ctx.fillStyle = `rgba(255,230,160,${0.55 + Math.sin(now * 4) * 0.3})`; ctx.font = `800 13px ${FONT}`; ctx.fillText('👆 Tap anywhere here to stamp extra coins', 200, y0 + 560); }
+}
+function drawPress(y0) {
+  // frame
+  ctx.fillStyle = '#4a5a6a'; ctx.fillRect(PRESS_X - 46, y0 + 250, 12, 222); ctx.fillRect(PRESS_X + 34, y0 + 250, 12, 222);
+  ctx.fillStyle = '#3a4756'; rr(PRESS_X - 56, y0 + 232, 112, 34, 8); ctx.fill(); ctx.strokeStyle = '#7d93a8'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffd25a'; ctx.font = `900 11px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('PRESS', PRESS_X, y0 + 249);
+  const k = pressT > 0 ? Math.sin(Math.PI * (1 - pressT / PRESS_DUR)) : 0, headY = y0 + 392 + k * 52;
+  ctx.fillStyle = '#9aa8b5'; ctx.fillRect(PRESS_X - 7, y0 + 266, 14, headY - (y0 + 266));
+  ctx.fillStyle = '#c9d3dc'; rr(PRESS_X - 28, headY, 56, 26, 5); ctx.fill(); ctx.fillStyle = '#8693a0'; ctx.fillRect(PRESS_X - 18, headY + 24, 36, 8);
+  if (k > 0.6) { ctx.fillStyle = 'rgba(255,240,180,.55)'; ctx.beginPath(); ctx.arc(PRESS_X, y0 + BELT_Y - 8, 26 * k, 0, 7); ctx.fill(); }
+}
+function drawBoard(y0, xl, xr) {
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + FH); g.addColorStop(0, '#2a1250'); g.addColorStop(1, '#140a2c');
+  ctx.fillStyle = g; ctx.fillRect(xl, y0, xr - xl, FH);
+  ctx.fillStyle = 'rgba(255,255,255,.03)'; for (let i = 0; i < 26; i++) { const x = (i * 97) % 400, y = (i * 211) % 620; ctx.beginPath(); ctx.arc(x, y0 + y + 40, 1.5 + (i % 3), 0, 7); ctx.fill(); }
+  // glass walls
+  ctx.strokeStyle = 'rgba(180,220,255,.25)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(15, y0 + 140); ctx.lineTo(15, y0 + 560); ctx.moveTo(385, y0 + 140); ctx.lineTo(385, y0 + 560); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = `900 12px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('BUBBLE BOARD', 24, y0 + 168);
+  // nozzle
+  ctx.fillStyle = '#3c4f68'; rr(NOZZLE[0] - 22, y0 + 112, 44, 26, 6); ctx.fill(); ctx.strokeStyle = '#8fb3d9'; ctx.lineWidth = 2; ctx.stroke();
+  if (S.stats.manual < 12 && floor === 1) { ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,230,160,${0.5 + Math.sin(now * 4) * 0.3})`; ctx.font = `800 11px ${FONT}`; ctx.fillText('tap the tube for a coin', 200, y0 + 156); }
+  // sockets + bubbles
+  for (let i = 0; i < 6; i++) {
+    const [x, ly] = SLOTS[i], y = y0 + ly;
+    if (!S.unlocked[i]) {
+      sock(x, y, RB, true); const next = S.unlocked.indexOf(0) === i;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 15px ${FONT}`; ctx.fillStyle = next ? '#ffe28a' : 'rgba(255,255,255,.35)'; ctx.fillText('🔒', x, y - 7);
+      if (next) { ctx.font = `900 11px ${FONT}`; ctx.fillStyle = S.cash >= SLOT_COST[i] ? '#7dffa6' : '#ffd25a'; ctx.fillText(fm(SLOT_COST[i]), x, y + 11); }
+      continue;
+    }
+    sock(x, y, RB, !S.slots[i]);
+    if (slotFlash[i] > 0) { ctx.strokeStyle = `rgba(255,210,90,${slotFlash[i]})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, RB + 8 + (1 - slotFlash[i]) * 20, 0, 7); ctx.stroke(); }
+    const l = { k: 's', i };
+    if (S.slots[i]) drawBubble(x, y, S.slots[i], RB, wob[i], drag && drag.from.k === 's' && drag.from.i === i);
+    else if (floor === 1) { ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.font = `900 18px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('+', x, y); }
+    hl(l, x, y, RB);
+  }
+  // funnel
+  ctx.strokeStyle = '#8aa0b8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (const f of FUNNEL) { ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.lineTo(f[2], f[3]); ctx.stroke(); }
+  // tray
+  ctx.fillStyle = '#20163a'; rr(10, y0 + 632, 170, 48, 12); ctx.fill(); rr(220, y0 + 632, 170, 48, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.font = `900 9px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('TRAY', 112, y0 + 690); ctx.fillText('TRAY', 288, y0 + 690);
+  for (let i = 0; i < trayCount(); i++) {
+    const [x, ly] = TRAY[i], y = y0 + ly; sock(x, y, RT, !S.tray[i]);
+    if (S.tray[i]) drawBubble(x, y, S.tray[i], RT, twob[i], drag && drag.from.k === 't' && drag.from.i === i);
+    hl({ k: 't', i }, x, y, RT);
+  }
+}
+function hl(l, x, y, r) {
+  const isSel = sel && sel.k === l.k && sel.i === l.i;
+  let tgt = false;
+  const src = drag && drag.moved ? drag.from : sel;
+  if (src && !(src.k === l.k && src.i === l.i)) { const ts = getT(src), tl = getT(l); tgt = ts && tl === ts && ts < MAXT; }
+  if (isSel || tgt) { ctx.strokeStyle = tgt ? `rgba(110,255,160,${0.6 + Math.sin(now * 8) * 0.35})` : '#ffd25a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.stroke(); }
+}
+function drawVault(y0, xl, xr) {
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + FH); g.addColorStop(0, '#12261e'); g.addColorStop(1, '#0a140f');
+  ctx.fillStyle = g; ctx.fillRect(xl, y0, xr - xl, FH);
+  ctx.strokeStyle = 'rgba(255,215,120,.05)'; ctx.lineWidth = 2;
+  for (let y = 40; y < FH; y += 60) for (let x = Math.floor(xl / 80) * 80 + ((y / 60) % 2) * 40; x < xr; x += 80) { ctx.strokeRect(x, y0 + y, 80, 60); }
+  ctx.fillStyle = '#1c130a'; rr(80, y0 + 52, 240, 60, 12); ctx.fill(); ctx.strokeStyle = '#ffd25a'; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd25a'; ctx.font = `900 24px ${FONT}`; ctx.fillText('THE VAULT', 200, y0 + 75);
+  ctx.fillStyle = '#e8dcc0'; ctx.font = `800 12px ${FONT}`; ctx.fillText(`${fmt(S.stats.landed)} coins collected`, 200, y0 + 99);
+  // pipe outlet
+  ctx.fillStyle = '#3c4f68'; rr(282, y0 + 268, 40, 24, 6); ctx.fill(); ctx.strokeStyle = '#8fb3d9'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = `900 15px ${FONT}`; ctx.fillText('Lifetime ' + fm(S.totalEarned), 190, y0 + 150);
+  if (S.ingotsTotal) { ctx.fillStyle = '#ffd25a'; ctx.font = `800 12px ${FONT}`; ctx.fillText(`🧈 ${S.ingotsTotal} ingots: +${Math.round((ingotBonus() - 1) * 100)}% coin value`, 190, y0 + 174); }
+  // vault box
+  ctx.fillStyle = '#0b0f0c'; rr(VAULT.x0 - 10, VAULT.y0 - 10 - FH * 2 + y0, VAULT.x1 - VAULT.x0 + 20, VAULT.y1 - VAULT.y0 + 24, 14); ctx.fill();
+  ctx.strokeStyle = '#a7894a'; ctx.lineWidth = 5; ctx.stroke();
+  // the pile
+  const base = VAULT.y1 - FH * 2 + y0;
+  ctx.beginPath(); ctx.moveTo(VAULT.x0, base);
+  for (let x = VAULT.x0; x <= VAULT.x1; x += 6) ctx.lineTo(x, pileY(x) - FH * 2 + y0);
+  ctx.lineTo(VAULT.x1, base); ctx.closePath();
+  const pg = ctx.createLinearGradient(0, base - pileH(), 0, base); pg.addColorStop(0, '#ffe07a'); pg.addColorStop(1, '#8a5a10'); ctx.fillStyle = pg; ctx.fill();
+  ctx.fillStyle = 'rgba(120,70,0,.35)';
+  for (let i = 0; i < 60; i++) { const x = VAULT.x0 + 8 + (i * 53) % (VAULT.x1 - VAULT.x0 - 16), top = pileY(x) - FH * 2 + y0; const y = top + 6 + ((i * 37) % 100) / 100 * (base - top - 8); ctx.beginPath(); ctx.ellipse(x, y, 7, 3, 0, 0, 7); ctx.fill(); }
+  for (const p of pile) { ctx.save(); ctx.translate(p.x, p.y - FH * 2 + y0); ctx.rotate(p.a); ctx.drawImage(coinSpr[p.m][p.l ? 1 : 0], -10, -4, 20, 8); ctx.restore(); }
+  // glass
+  ctx.fillStyle = 'rgba(200,240,255,.05)'; ctx.fillRect(VAULT.x0, VAULT.y0 - FH * 2 + y0, VAULT.x1 - VAULT.x0, VAULT.y1 - VAULT.y0);
+  ctx.strokeStyle = 'rgba(220,245,255,.18)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(VAULT.x0 + 18, VAULT.y0 - FH * 2 + y0 + 10); ctx.lineTo(VAULT.x0 + 60, VAULT.y0 - FH * 2 + y0 + 10); ctx.stroke();
+  // furnace
+  ctx.fillStyle = '#2a1a12'; rr(150, y0 + 640, 100, 60, 10); ctx.fill();
+  const fl = ctx.createRadialGradient(200, y0 + 690, 2, 200, y0 + 690, 40); fl.addColorStop(0, `rgba(255,${150 + Math.sin(now * 9) * 40},40,.9)`); fl.addColorStop(1, 'rgba(255,80,0,0)');
+  ctx.fillStyle = fl; ctx.fillRect(160, y0 + 650, 80, 48);
+  ctx.fillStyle = '#ffb36b'; ctx.font = `900 10px ${FONT}`; ctx.fillText('FURNACE', 200, y0 + 652);
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#0b0618'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(DPR * SC, 0, 0, DPR * SC, DPR * OX, DPR * (OY - SC * camY));
+  const xl = -OX / SC - 2, xr = (VW - OX) / SC + 2, vy0 = camY - OY / SC, vy1 = vy0 + VH / SC;
+  const vis = f => f * FH < vy1 && (f + 1) * FH > vy0;
+  if (vis(0)) drawMint(0, xl, xr);
+  if (vis(1)) drawBoard(FH, xl, xr);
+  if (vis(2)) drawVault(FH * 2, xl, xr);
+  // floor slabs
+  for (const y of [FH, FH * 2]) { ctx.fillStyle = '#05030a'; ctx.fillRect(xl, y - 4, xr - xl, 8); ctx.fillStyle = 'rgba(255,210,90,.25)'; ctx.fillRect(xl, y - 4, xr - xl, 1.5); }
+  drawPipe(PIPE1, false); drawPipe(PIPE2, false);
+  for (const c of coins) if (c.y > vy0 - 20 && c.y < vy1 + 20 && c.mode !== 'done') drawCoin(c);
+  drawPipe(PIPE1, true); drawPipe(PIPE2, true);
+  if (vis(0)) drawPress(0);
+  for (const p of parts) { ctx.globalAlpha = 1 - p.t / p.life; ctx.fillStyle = p.col; ctx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); }
+  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const p of pops) {
+    const k = p.t / p.life; ctx.globalAlpha = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+    ctx.font = `900 ${p.size}px ${FONT}`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,5,30,.8)'; ctx.strokeText(p.txt, p.x, p.y); ctx.fillStyle = p.col; ctx.fillText(p.txt, p.x, p.y);
+  }
+  ctx.globalAlpha = 1;
+  if (drag && drag.moved) drawBubble(drag.x, drag.y, drag.t, RB * 1.1, 0, false);
+}
+
+// ---------- UI ----------
+let toastT = 0;
+function toast(msg) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function openSheet(html) { $('#sheet').innerHTML = html; $('#sheetWrap').classList.add('open'); }
+function closeSheet() { $('#sheetWrap').classList.remove('open'); meltArm = 0; resetArm = 0; }
+function goFloor(f) {
+  f = clamp(f, 0, 2); if (f === floor) return;
+  floor = f; sel = null; sfx('tap'); renderPanel();
+  if (f === 0 && !S.hints.mint) S.hints.mint = 1;
+}
+function cardHTML(k) {
+  const u = UPS[k], lv = u.lv(), maxed = lv >= u.max, c = maxed ? 0 : u.cost();
+  return `<button class="card ${maxed ? 'max' : S.cash < c ? 'off' : ''}" data-act="buy" data-k="${k}"><div class="top"><span class="ic">${u.ic}</span><span class="nm">${u.nm}${u.max > 1 && u.max < 1e9 && k !== 'coin' ? ` <small style="color:#a99cc9">${lv}/${u.max}</small>` : k === 'coin' ? ` <small style="color:#a99cc9">Lv ${lv}</small>` : ''}</span></div><div class="ds">${u.ds()}</div><div class="pr">${maxed ? 'MAX' : fm(c)}</div></button>`;
+}
+function renderPanel() {
+  let h = '', tips = '';
+  if (floor === 0) { h = ['coin', 'speed', 'dbl', 'luck'].map(cardHTML).join(''); tips = 'Every coin is stamped here, rides the belt into the tube and drops onto the Bubble Board below. Tap the factory to stamp extra coins.'; }
+  else if (floor === 1) {
+    h = cardHTML('bubble') + (S.unlocked.indexOf(0) >= 0 ? cardHTML('slot') : '') + cardHTML('qual') +
+      `<button class="card" data-act="arrange"><div class="top"><span class="ic">✨</span><span class="nm">Auto-merge</span></div><div class="ds">Merge every matching pair and put the best bubbles on top</div><div class="pr" style="color:#ffd25a">Free</div></button>`;
+    tips = 'Coins multiply on every bubble they bounce off. Drag a bubble onto a matching one to merge it into a stronger bubble. Tap a bubble, then tap a slot to move it. The top slot gets hit by every coin, so put your best bubble there.';
+  } else {
+    const g = ingotsFor(S.runEarned);
+    h = `<button class="card ${g < 1 ? 'off' : 'hot'}" data-act="melt"><div class="top"><span class="ic">🔥</span><span class="nm">Melt Down</span></div><div class="ds">${g < 1 ? `Earn ${fm(1e6)} this run to unlock (${Math.floor(Math.min(1, S.runEarned / 1e6) * 100)}%)` : `Restart for ${g} Gold Ingot${g > 1 ? 's' : ''} (+${g * 10}% forever)`}</div><div class="pr">${g < 1 ? '🔒' : '+' + g + ' 🧈'}</div></button>` +
+      `<button class="card" data-act="perks"><div class="top"><span class="ic">⭐</span><span class="nm">Furnace Perks</span></div><div class="ds">Spend ingots on permanent boosts</div><div class="pr" style="color:#ffd25a">🧈 ${S.ingots}</div></button>` +
+      `<button class="card" data-act="stats"><div class="top"><span class="ic">📊</span><span class="nm">Stats</span></div><div class="ds">Best coin ${fm(S.stats.best)}</div><div class="pr" style="color:#a99cc9">View</div></button>` +
+      `<button class="card" data-act="menu"><div class="top"><span class="ic">⚙️</span><span class="nm">Settings</span></div><div class="ds">Sound, vibration, save code</div><div class="pr" style="color:#a99cc9">Open</div></button>`;
+    tips = 'Coins land here and turn into cash. When you have earned $1M in one run you can Melt Down: start over with Gold Ingots that make every coin worth +10% each, forever.';
+  }
+  $('#cards').innerHTML = h; $('#tips').textContent = tips;
+  $('#ptitle').textContent = FLOORS[floor].icon + ' ' + FLOORS[floor].name;
+  $('#floorTag').textContent = `${FLOORS[floor].icon} ${FLOORS[floor].name} · ${floor + 1}/3`;
+  const up = $('#upBtn'), dn = $('#downBtn');
+  up.classList.toggle('hide', floor === 0); dn.classList.toggle('hide', floor === 2);
+  if (floor > 0) up.querySelector('span').textContent = FLOORS[floor - 1].name;
+  if (floor < 2) dn.querySelector('span').textContent = FLOORS[floor + 1].name;
+  document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === floor));
+  lastPanel = panelKey();
+}
+let lastPanel = '';
+function panelKey() { // re-render cards when anything they show changes
+  if (floor === 0) return [0, S.coinLvl, S.speedLvl, S.dblLvl, S.luckLvl, S.ingotsTotal].join() + ['coin', 'speed', 'dbl', 'luck'].map(k => S.cash >= UPS[k].cost() ? 1 : 0).join('');
+  if (floor === 1) return [1, S.bought, S.qualLvl, S.unlocked.join(''), S.perks.bubbles].join() + ['bubble', 'slot', 'qual'].map(k => S.cash >= UPS[k].cost() ? 1 : 0).join('');
+  return [2, ingotsFor(S.runEarned), Math.floor(S.runEarned / 1e4), S.ingots, S.stats.best].join();
+}
+function refreshPanel() { if (panelKey() !== lastPanel) renderPanel(); }
+function upArrowPulse() {
+  const up = $('#upBtn'), dn = $('#downBtn');
+  up.classList.toggle('pulse', floor === 1 && S.cash >= UPS.coin.cost() && !S.hints.mint && S.bought >= 2);
+  dn.classList.toggle('pulse', floor === 1 && ingotsFor(S.runEarned) >= 1 && !S.hints.vault);
+}
+function hintMerge() {
+  if (S.hints.mergeTip) return;
+  const all = S.slots.concat(S.tray.slice(0, trayCount())).filter(Boolean);
+  if (all.some((t, i) => all.indexOf(t) !== i)) { S.hints.mergeTip = 1; toast('💡 Two matching bubbles! Drag one onto the other to merge them.'); }
+}
+let meltArm = 0, resetArm = 0;
+function showMelt() {
+  const g = ingotsFor(S.runEarned);
+  if (g < 1) { toast(`Earn ${fm(1e6)} in this run to Melt Down (${fm(S.runEarned)} so far)`); return; }
+  openSheet(`<h2>🔥 Melt Down</h2><p>Melt everything into <b>Gold Ingots</b> and start a new run. Each ingot makes every coin worth <b>+10% forever</b>, and you can spend them on Furnace Perks.</p>
+    <div class="big">+${g} 🧈</div><p>Resets: cash, mint upgrades, bubbles and slots. Keeps: ingots, perks and stats.</p>
+    <button class="btn red" data-act="meltGo">${meltArm ? 'Tap again to melt' : 'Melt Down'}</button><button class="btn ghost" data-act="close">Not yet</button>`);
+}
+function showPerks() {
+  openSheet(`<h2>⭐ Furnace Perks</h2><p>You have <b>🧈 ${S.ingots}</b> to spend. Ingots you spend still count for the +10% coin bonus.</p>` +
+    PERKS.map(p => { const l = S.perks[p.id], mx = l >= p.max, c = perkCost(l); return `<div class="perk"><span class="pi">${p.ic}</span><div><b>${p.nm}</b> <small>${p.ds} · ${l}/${p.max}</small></div><button data-act="perk" data-k="${p.id}" ${mx || S.ingots < c ? 'disabled' : ''}>${mx ? 'MAX' : '🧈 ' + c}</button></div>`; }).join('') +
+    `<button class="btn ghost" data-act="close">Close</button>`);
+}
+function showStats() {
+  const st = S.stats;
+  openSheet(`<h2>📊 Stats</h2>` + [['Lifetime earnings', fm(S.totalEarned)], ['This run', fm(S.runEarned)], ['Coins minted', fmt(st.minted)], ['Coins collected', fmt(st.landed)], ['Extra coins you tapped', fmt(st.manual)], ['Best single coin', fm(st.best)], ['Merges', fmt(st.merges)], ['Melt Downs', fmt(st.melts)], ['Gold Ingots earned', fmt(S.ingotsTotal)], ['Time played', dur(st.playSec)]]
+    .map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join('') + `<button class="btn ghost" data-act="close">Close</button>`);
+}
+function showMenu() {
+  openSheet(`<h2>⚙️ Settings</h2>
+    <div class="row"><span>Sound</span><button class="sw ${S.settings.sound ? 'on' : ''}" data-act="set" data-k="sound"></button></div>
+    <div class="row"><span>Vibration<small>Android phones only</small></span><button class="sw ${S.settings.vibe ? 'on' : ''}" data-act="set" data-k="vibe"></button></div>
+    <div class="row"><span>Save code<small>Back up your progress or move it to another phone</small></span></div>
+    <button class="btn ghost" data-act="export">📤 Export save</button><button class="btn ghost" data-act="import">📥 Import save</button>
+    <button class="btn ghost" data-act="help">❔ How to play</button>
+    <button class="btn red" data-act="reset">${resetArm ? 'Tap again: erase EVERYTHING' : '🗑️ Erase all progress'}</button>
+    <button class="btn" data-act="close">Done</button>
+    <p style="text-align:center;font-size:12px;color:#8a7fae">Your game saves automatically on this device.</p>`);
+}
+function showHelp() {
+  openSheet(`<h2>❔ How to play</h2>
+    <p><b>🏭 The Mint</b> (top floor) stamps a coin every second. Upgrade the coin value, the press speed and the chance of double and lucky ×10 coins.</p>
+    <p><b>🫧 The Bubble Board</b> (middle) is where coins fall. Every bubble a coin bounces off multiplies its value. Buy bubbles, unlock all 6 slots, and <b>drag a bubble onto a matching one to merge</b> them into a stronger bubble.</p>
+    <p><b>🏦 The Vault</b> (bottom) collects the coins. After $1M in one run you can <b>Melt Down</b> for Gold Ingots that boost everything forever.</p>
+    <p>Use the <b>▲ ▼ arrows</b> (or swipe up and down) to move between floors. Your mint keeps working while you're away.</p>
+    <button class="btn" data-act="close">Got it</button>`);
+}
+function showIntro() {
+  openSheet(`<h2>🪙 Coin Cascade</h2><p>Your coin factory is running! Coins are stamped in <b>The Mint</b>, drop through the tube onto the <b>Bubble Board</b>, and land in <b>The Vault</b> as cash.</p>
+    <p>Buy <b>bubbles</b> and every coin that bounces off them gets multiplied. Merge matching bubbles to make them stronger.</p>
+    <p>Use the <b>▲ ▼</b> arrows to visit each floor.</p><button class="btn" data-act="close">Start minting</button>`);
+  S.seenIntro = true; save();
+}
+function showExport() {
+  const code = 'CC1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  openSheet(`<h2>📤 Export save</h2><p>Copy this code and keep it somewhere safe, or paste it into Import on another phone.</p><textarea id="codeBox" readonly>${code}</textarea>
+    <button class="btn" data-act="copy">📋 Copy code</button><button class="btn ghost" data-act="menu">Back</button>`);
+}
+function showImport() {
+  openSheet(`<h2>📥 Import save</h2><p>Paste a save code. This replaces your current progress.</p><textarea id="codeBox" placeholder="CC1:..."></textarea>
+    <button class="btn" data-act="doImport">Load this save</button><button class="btn ghost" data-act="menu">Back</button>`);
+}
+function onAct(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  unlockAudio();
+  const a = b.dataset.act, k = b.dataset.k;
+  if (a === 'buy') tryBuy(k);
+  else if (a === 'arrange') autoArrange();
+  else if (a === 'melt') { S.hints.vault = 1; showMelt(); }
+  else if (a === 'meltGo') { if (!meltArm) { meltArm = 1; showMelt(); setTimeout(() => { if (meltArm) { meltArm = 0; if ($('#sheetWrap').classList.contains('open') && $('[data-act=meltGo]')) showMelt(); } }, 4000); } else { meltArm = 0; doMelt(); } }
+  else if (a === 'perks') showPerks();
+  else if (a === 'perk') { const p = PERKS.find(x => x.id === k), l = S.perks[k], c = perkCost(l); if (l < p.max && S.ingots >= c) { S.ingots -= c; S.perks[k]++; sfx('buy'); save(); showPerks(); refreshPanel(); } }
+  else if (a === 'stats') showStats();
+  else if (a === 'menu') showMenu();
+  else if (a === 'help') showHelp();
+  else if (a === 'close') closeSheet();
+  else if (a === 'set') { S.settings[k] = !S.settings[k]; save(); showMenu(); }
+  else if (a === 'export') showExport();
+  else if (a === 'import') showImport();
+  else if (a === 'copy') { const t = $('#codeBox'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('📋 Copied!')).catch(() => { try { document.execCommand('copy'); toast('📋 Copied!'); } catch (err) { toast('Select the code and copy it'); } }); }
+  else if (a === 'doImport') {
+    try { const raw = $('#codeBox').value.trim().replace(/^CC1:/, ''); const p = JSON.parse(decodeURIComponent(escape(atob(raw)))); if (!p || typeof p.cash !== 'number') throw 0;
+      S = mergeState(p); S.lastSeen = Date.now(); coins = []; pile = []; save(); closeSheet(); renderPanel(); toast('✅ Save loaded!'); }
+    catch (err) { toast('That code didn’t work. Make sure you copied all of it.'); }
+  }
+  else if (a === 'reset') {
+    if (!resetArm) { resetArm = 1; showMenu(); setTimeout(() => { resetArm = 0; }, 4000); }
+    else { resetArm = 0; try { localStorage.removeItem(SAVE_KEY); } catch (err) {} S = defaultState(); S.seenIntro = true; coins = []; pile = []; save(); closeSheet(); goFloor(1); renderPanel(); toast('Fresh start!'); }
+  }
+}
+
+// ---------- input on the canvas ----------
+let ptr = null;
+function toWorld(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left - OX) / SC, (e.clientY - r.top - OY) / SC + camY]; }
+cv.addEventListener('pointerdown', e => {
+  unlockAudio();
+  if (ptr) return;
+  cv.setPointerCapture && cv.setPointerCapture(e.pointerId);
+  const [x, y] = toWorld(e), l = floor === 1 ? locAt(x, y) : null;
+  ptr = { id: e.pointerId, sx: e.clientX, sy: e.clientY, t: performance.now(), l };
+  if (l && getT(l) && (l.k === 't' || S.unlocked[l.i])) drag = { from: l, t: getT(l), x, y, moved: false };
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  if (drag) { const [x, y] = toWorld(e); drag.x = x; drag.y = y; if (Math.hypot(e.clientX - ptr.sx, e.clientY - ptr.sy) > 8) drag.moved = true; }
+});
+function endPtr(e, cancel) {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  const dx = e.clientX - ptr.sx, dy = e.clientY - ptr.sy, dt = performance.now() - ptr.t, l = ptr.l;
+  if (drag) {
+    if (drag.moved && !cancel) { const [x, y] = toWorld(e); const to = locAt(x, y, 46); if (to) moveBubble(drag.from, to); else sfx('tap'); sel = null; }
+    else if (!cancel) tapLoc(drag.from);
+    drag = null; ptr = null; return;
+  }
+  ptr = null; if (cancel) return;
+  if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.3 && dt < 700) { goFloor(floor + (dy < 0 ? 1 : -1)); return; }
+  if (Math.hypot(dx, dy) > 14) return;
+  const [x, y] = toWorld(e);
+  if (l) { tapLoc(l); return; }
+  if (floor === 0 && y < FH) manualStamp(x, y);
+  else if (floor === 1 && Math.hypot(x - NOZZLE[0], y - NOZZLE[1]) < 70) manualStamp(x, y);
+  else if (floor === 1) sel = null;
+}
+cv.addEventListener('pointerup', e => endPtr(e, false));
+cv.addEventListener('pointercancel', e => endPtr(e, true));
+$('#upBtn').addEventListener('click', () => { unlockAudio(); goFloor(floor - 1); });
+$('#downBtn').addEventListener('click', () => { unlockAudio(); goFloor(floor + 1); if (floor === 2) S.hints.vault = 1; });
+$('#menuBtn').addEventListener('click', () => { unlockAudio(); showMenu(); });
+document.addEventListener('click', e => { if (e.target.closest('#cards, #sheet')) onAct(e); });
+$('#sheetWrap').addEventListener('click', e => { if (e.target.id === 'sheetWrap') closeSheet(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp') goFloor(floor - 1); else if (e.key === 'ArrowDown') goFloor(floor + 1);
+  else if (e.code === 'Space') { e.preventDefault(); manualStamp(0, 0); }
+});
+for (const ev of ['touchend', 'click']) document.addEventListener(ev, unlockAudio, { passive: true });
+
+// ---------- offline earnings ----------
+function offline(sec) {
+  if (sec < 30) return;
+  const eff = 0.5 + 0.25 * S.perks.night, cap = (4 + 4 * S.perks.night) * 3600, t = Math.min(sec, cap), amt = rateEst() * t * eff;
+  if (!(amt > 0)) return;
+  earn(amt); earnLog.length = 0;
+  openSheet(`<h2>🌙 Welcome back!</h2><p>You were away for <b>${dur(sec)}</b>. Your mint kept stamping${sec > cap ? ` (up to ${dur(cap)})` : ''}:</p><div class="big">+${fm(amt)}</div><button class="btn" data-act="close">Collect</button>`);
+  save();
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); save(); }
+  else { last = performance.now(); if (hiddenAt) offline((Date.now() - hiddenAt) / 1000); hiddenAt = 0; }
+});
+window.addEventListener('pagehide', save);
+
+// ---------- main loop ----------
+let last = performance.now(), saveT = 0, uiT = 0;
+function frame() {
+  const t = performance.now(); let dt = (t - last) / 1000; last = t;
+  if (dt > 3) { offline(dt); dt = 0; }
+  // auto quality: if this phone struggles for a few seconds, draw at a lower resolution
+  if (dt > 0 && dt < 0.25 && !document.hidden) { ftAvg = ftAvg * 0.95 + dt * 1000 * 0.05; slowT = ftAvg > 28 ? slowT + dt : 0;
+    if (slowT > 3 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.5); slowT = 0; ftAvg = 16; resize(); } }
+  dt = Math.min(dt, 0.05);
+  update(dt); draw();
+  uiT += dt; saveT += dt;
+  if (uiT > 0.12) { uiT = 0; $('#cash').textContent = fm(S.cash); $('#rate').textContent = fm(incomeRate()) + '/s'; refreshPanel(); upArrowPulse();
+    const ic = $('#ingotChip'); ic.style.display = S.ingotsTotal ? '' : 'none'; $('#ingotN').textContent = S.ingots; }
+  if (saveT > 5) { saveT = 0; save(); }
+  if (!S.hints.firstBuy && S.cash >= 10 && S.bought === 0 && floor === 1) { S.hints.firstBuy = 1; toast('💡 Tap <b>Buy Bubble</b>! Coins that bounce on bubbles get multiplied.'); }
+  requestAnimationFrame(frame);
+}
+function init() {
+  load();
+  buildSprites();
+  resize(); addEventListener('resize', resize); if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+  if (S.ema < coinBase() * 0.5) S.ema = coinBase();
+  const away = (Date.now() - S.lastSeen) / 1000;
+  camY = floor * FH; startT = 0;
+  if (!S.seenIntro) showIntro(); else offline(away);
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  window.__cc = { get dpr() { return DPR; }, draw, TUNE, SLOTS, get S() { return S; }, get coins() { return coins; }, goFloor, update, tryBuy, autoArrange, moveBubble, doMelt, save, offline, get floor() { return floor; } };
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+</body>
+</html>
