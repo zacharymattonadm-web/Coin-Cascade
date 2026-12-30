@@ -1,0 +1,2503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sunset Heat: Port Solara</title>
+<meta name="description" content="A neon-soaked crime clicker. Tap, hire a crew, pull off heists, collect cars and become the legend of Port Solara.">
+<meta name="theme-color" content="#1a0730">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sunset Heat">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bungee@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/kaushan-script@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rubik@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/rubik@5/700.css">
+<style>
+:root{
+  --bg:#13051f;--panel:#26103f;--panel2:#33165a;--line:rgba(255,110,199,.22);
+  --pink:#ff2d95;--hot:#ff6ec7;--orange:#ff8c42;--yellow:#ffd23f;--cyan:#2de2e6;--purple:#9d4edd;
+  --green:#3dffa2;--red:#ff3b5c;--text:#fff0fb;--muted:#b8a2d4;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --disp:'Bungee',Impact,'Arial Black',sans-serif;--script:'Kaushan Script','Brush Script MT',cursive;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0314;color:var(--text);font-family:'Rubik',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overscroll-behavior:none}
+body{overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  background:radial-gradient(80% 60% at 50% 100%,#2a0b45,#0b0314)}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button *{pointer-events:none}
+.hide{display:none!important}
+.center{text-align:center}
+
+#app{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;display:flex;flex-direction:column;
+  background:radial-gradient(130% 70% at 50% -10%,#41106a 0%,var(--bg) 55%);overflow:hidden;box-shadow:0 0 60px rgba(255,45,149,.15)}
+
+/* ---------- top bar ---------- */
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 8px) 12px 8px;
+  background:linear-gradient(180deg,rgba(19,5,31,.98),rgba(19,5,31,.85));border-bottom:1px solid var(--line);position:relative;z-index:6}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:14px;background:var(--panel);display:grid;place-items:center;font-size:21px;position:relative;box-shadow:inset 0 0 0 1px var(--line)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn.ring{animation:ring .5s ease-in-out 3}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.money{flex:1;min-width:0;text-align:center;line-height:1.1}
+.cash{font-family:var(--disp);font-size:clamp(22px,7.5vw,30px);color:#fff;text-shadow:0 0 6px var(--pink),0 0 16px rgba(255,45,149,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cps{font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:.2px}
+.cps.hot{color:var(--orange);text-shadow:0 0 8px rgba(255,140,66,.8)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg),0 0 10px var(--red)}
+
+/* ---------- screens ---------- */
+main{flex:1;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 12px 28px;display:none}
+.screen.active{display:block;animation:screenIn .22s ease-out}
+@keyframes screenIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+#screen-street{padding:0;overflow:hidden}
+#screen-street.active{display:flex;flex-direction:column}
+
+/* ---------- tab bar ---------- */
+.tabbar{flex:none;display:flex;gap:2px;padding:6px 6px calc(var(--sb) + 6px);background:rgba(15,4,25,.98);border-top:1px solid var(--line);position:relative;z-index:6}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 5px;border-radius:14px;font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);position:relative}
+.tab .ti{font-size:22px;line-height:1;filter:grayscale(.7) brightness(.85);transition:transform .15s,filter .15s}
+.tab.active{color:#fff;background:linear-gradient(180deg,rgba(255,45,149,.22),rgba(255,45,149,.04))}
+.tab.active .ti{filter:none;transform:translateY(-2px) scale(1.08)}
+.tab .dot{position:absolute;top:2px;left:calc(50% + 8px);min-width:16px;height:16px;border-radius:8px;background:var(--pink);font-size:10px;font-style:normal;display:none;place-items:center;padding:0 4px;color:#fff;box-shadow:0 0 8px var(--pink)}
+.tab .dot.on{display:grid}
+.tab.nudge .ti{animation:nudge 1s ease-in-out infinite;filter:none}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ---------- street ---------- */
+.ticker{flex:none;height:30px;overflow:hidden;white-space:nowrap;background:rgba(0,0,0,.45);border-bottom:1px solid var(--line);display:flex;align-items:center;font-size:12.5px;color:var(--yellow)}
+.ticker-tag{flex:none;font-family:var(--disp);font-size:11px;color:#14061f;background:var(--yellow);padding:0 8px;height:100%;display:flex;align-items:center;box-shadow:6px 0 10px rgba(0,0,0,.5);position:relative;z-index:2}
+.ticker-track{flex:1;overflow:hidden;position:relative;height:100%}
+#tickerText{position:absolute;left:0;top:50%;white-space:nowrap;transform:translate(600px,-50%)}
+@keyframes ticker{from{transform:translate(var(--w,600px),-50%)}to{transform:translate(-100%,-50%)}}
+
+.scene{flex:1;position:relative;overflow:hidden;min-height:0;
+  background:linear-gradient(180deg,#120428 0%,#2d0a4e 22%,#6a1868 44%,#c22e6e 60%,#ff6a5c 70%,#ffae5c 75%)}
+.stars{position:absolute;left:0;right:0;top:0;height:45%;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.8;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.15}}
+.skyline{position:absolute;left:0;width:100%;bottom:25%;height:26%;pointer-events:none}
+.floor{position:absolute;left:0;right:0;bottom:0;height:25%;background:linear-gradient(180deg,#2a0840,#13051f);border-top:2px solid var(--hot);box-shadow:0 -4px 24px rgba(255,110,199,.7);overflow:hidden}
+.floor::before{content:'';position:absolute;left:-120%;right:-120%;top:0;height:220%;
+  background-image:linear-gradient(rgba(255,45,149,.85) 2px,transparent 2px),linear-gradient(90deg,rgba(255,45,149,.85) 2px,transparent 2px);
+  background-size:44px 44px;transform-origin:50% 0;transform:perspective(220px) rotateX(60deg);animation:grid 1.3s linear infinite}
+@keyframes grid{to{background-position:0 44px}}
+.palm{position:absolute;bottom:13%;height:60%;aspect-ratio:120/260;color:#16031f;fill:currentColor;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,45,149,.35))}
+.palm.l{left:-7%;transform:rotate(-3deg)}
+.palm.r{right:-9%;height:52%;transform:scaleX(-1) rotate(-5deg)}
+
+#sun{position:absolute;left:50%;top:45%;width:min(62vw,250px,44vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:3;display:grid;place-items:center;outline:none;touch-action:none}
+.sun-glow{position:absolute;inset:-20%;border-radius:50%;background:radial-gradient(circle,rgba(255,170,80,.7) 0%,rgba(255,60,140,.32) 45%,transparent 70%);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07);opacity:.8}}
+.sun-vis{position:absolute;inset:0;border-radius:50%;background:linear-gradient(180deg,#fff27a 0%,#ffc94a 30%,#ff8a4c 55%,#ff3d7f 80%,#e0217a 100%);transition:transform .08s;
+  -webkit-mask-image:linear-gradient(180deg,#000 0 56%,transparent 56% 59%,#000 59% 67%,transparent 67% 71%,#000 71% 78%,transparent 78% 83%,#000 83% 88%,transparent 88% 94%,#000 94%);
+  mask-image:linear-gradient(180deg,#000 0 56%,transparent 56% 59%,#000 59% 67%,transparent 67% 71%,#000 71% 78%,transparent 78% 83%,#000 83% 88%,transparent 88% 94%,#000 94%)}
+.sun-glyph{position:relative;font-family:var(--disp);font-size:calc(min(62vw,250px,44vh)*.4);line-height:1;color:#3b0a4f;text-shadow:0 3px 0 rgba(255,255,255,.35);margin-top:-22%;transition:transform .08s}
+#sun.pressed .sun-vis,#sun.pressed .sun-glyph{transform:scale(.93)}
+.sun-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;opacity:.8;animation:ringOut .5s ease-out forwards;pointer-events:none}
+@keyframes ringOut{to{transform:scale(1.35);opacity:0}}
+#sun.rush .sun-vis{animation:rushPulse .35s ease-in-out infinite}
+@keyframes rushPulse{50%{filter:brightness(1.3) hue-rotate(-20deg)}}
+
+.tapinfo{position:absolute;left:0;right:0;bottom:6%;text-align:center;z-index:4;pointer-events:none}
+.rank{font-family:var(--script);font-size:26px;color:#fff;text-shadow:0 0 8px var(--hot),0 0 18px var(--pink)}
+.tp{font-family:var(--disp);font-size:13px;color:var(--cyan);text-shadow:0 0 6px rgba(45,226,230,.7);letter-spacing:.5px}
+.buffs{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;z-index:4;pointer-events:none}
+.buff{background:rgba(19,5,31,.82);border:1px solid var(--orange);color:#fff;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 0 10px rgba(255,140,66,.5)}
+.buff.lucky{border-color:var(--green);box-shadow:0 0 10px rgba(61,255,162,.45)}
+.street-bottom{flex:none;display:flex;gap:8px;padding:10px 12px;background:rgba(19,5,31,.92);border-top:1px solid var(--line)}
+.chip{flex:1;min-width:0;min-height:46px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:7px 10px;font-size:12px;text-align:left;display:flex;align-items:center;gap:8px;line-height:1.25}
+.chip .ci{font-size:20px;flex:none}
+.chip.hot{background:linear-gradient(180deg,#ff4fa8,#c8176a);box-shadow:0 0 16px rgba(255,45,149,.5);animation:glow 1.2s ease-in-out infinite}
+.chip b{color:var(--yellow)}
+.chip.hot b{color:#fff}
+
+/* ---------- cards ---------- */
+.section-title{font-family:var(--disp);font-size:14px;letter-spacing:1px;color:var(--hot);margin:16px 2px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-shadow:0 0 8px rgba(255,45,149,.5)}
+.section-title:first-child{margin-top:4px}
+.section-title small{font-family:'Rubik',system-ui,sans-serif;font-size:12px;color:var(--muted);letter-spacing:0;text-shadow:none}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:inset 0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.35);position:relative;overflow:hidden}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.note b{color:var(--text)}
+.ic{width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 30% 30%,#5b1e8a,#2a0f45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.crew-card{display:flex;align-items:center;gap:10px}
+.crew-info{flex:1;min-width:0}
+.crew-name{display:flex;gap:6px;align-items:baseline;font-weight:700;font-size:15px}
+.crew-name .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.owned{font-family:var(--disp);font-size:18px;color:var(--cyan);margin-left:auto;text-shadow:0 0 8px rgba(45,226,230,.5)}
+.crew-sub{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crew-sub.stat{color:#e8d6f7}
+.crew-card.locked{opacity:.6}
+.buy{flex:none;min-width:90px;padding:9px 8px;border-radius:14px;background:linear-gradient(180deg,#ff4fa8,#d81b72);font-weight:700;font-size:13px;box-shadow:0 4px 0 #8e0f4b,0 0 14px rgba(255,45,149,.35);text-align:center;line-height:1.2}
+.buy:active{transform:translateY(3px);box-shadow:0 1px 0 #8e0f4b}
+.buy.off{background:#3b2350;box-shadow:0 4px 0 #24133a;color:#9a86b3}
+.buy .bq{display:block;font-size:10.5px;font-weight:400;opacity:.9}
+.pop{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.025)}}
+
+.ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.up{position:relative;aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 30% 25%,#5d2391,#2a0f45);box-shadow:inset 0 0 0 1.5px var(--yellow),0 0 12px rgba(255,210,63,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.up .ui{font-size:25px;line-height:1}
+.up .uc{font-size:10px;font-weight:700;color:var(--yellow)}
+.up .mk{position:absolute;top:3px;right:6px;font-family:var(--disp);font-size:9px;color:var(--cyan)}
+.up.off{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);filter:saturate(.45) brightness(.8)}
+.up.off .uc{color:var(--muted)}
+.empty{grid-column:1/-1;font-size:13px;color:var(--muted);padding:12px;text-align:center;background:rgba(0,0,0,.2);border-radius:12px}
+.seg{display:flex;background:rgba(0,0,0,.35);border-radius:12px;padding:3px;gap:2px}
+.seg button{font-family:var(--disp);font-size:11px;padding:6px 9px;border-radius:9px;color:var(--muted)}
+.seg button.on{background:var(--pink);color:#fff;box-shadow:0 0 10px rgba(255,45,149,.6)}
+.mini{font-family:'Rubik',system-ui,sans-serif;font-weight:700;font-size:12px;padding:6px 10px;border-radius:10px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line);color:var(--yellow);letter-spacing:0;text-shadow:none}
+
+/* heists */
+.hrow{display:flex;gap:12px;align-items:center}
+.ic.big{width:58px;height:58px;font-size:32px}
+.hinfo{flex:1;min-width:0}
+.hname{font-weight:700;font-size:16px}
+.mstars{font-size:12px;color:var(--yellow);letter-spacing:1px;margin-top:1px}
+.mstars .off{color:rgba(255,255,255,.18)}
+.mstars .mtxt{color:var(--muted);letter-spacing:0;font-size:11px}
+.hdesc{font-size:12px;color:var(--muted);margin-top:2px}
+.hstats{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.hstats span{font-size:12px;font-weight:700;background:rgba(0,0,0,.28);padding:5px 8px;border-radius:9px}
+.reqs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.req{font-size:12px;padding:5px 8px;border-radius:9px;background:rgba(255,59,92,.15);box-shadow:inset 0 0 0 1px rgba(255,59,92,.5)}
+.req.ok{background:rgba(61,255,162,.12);box-shadow:inset 0 0 0 1px rgba(61,255,162,.5)}
+.hbar{margin-top:10px;height:42px;border-radius:12px;background:rgba(0,0,0,.4);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);touch-action:manipulation;cursor:pointer}
+.hbar .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,var(--purple),var(--pink),var(--orange));box-shadow:0 0 14px var(--pink);transition:width .2s linear}
+.hbar .htext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 8px;text-align:center}
+.hbar:active{transform:scale(.985)}
+.hbtn{margin-top:10px;width:100%;padding:12px;border-radius:14px;font-family:var(--disp);font-size:15px;letter-spacing:.5px;background:linear-gradient(180deg,#2de2e6,#1499b8);color:#06202b;box-shadow:0 4px 0 #0b5d73,0 0 16px rgba(45,226,230,.35)}
+.hbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0b5d73}
+.hbtn.collect{background:linear-gradient(180deg,#ffe36e,#ff9a3c);color:#3b1500;box-shadow:0 4px 0 #a2510f,0 0 20px rgba(255,210,63,.6);animation:glow 1.1s ease-in-out infinite}
+.hbtn:disabled{background:#3b2350;color:#8f7aa8;box-shadow:0 4px 0 #24133a;animation:none}
+.heist-card.locked .hrow{opacity:.75}
+.flash-win{animation:flashWin .7s}
+.flash-fail{animation:flashFail .6s}
+@keyframes flashWin{30%{box-shadow:inset 0 0 0 2px var(--green),0 0 30px var(--green)}}
+@keyframes flashFail{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}30%{box-shadow:inset 0 0 0 2px var(--red),0 0 30px var(--red)}}
+.collect-all{display:block;width:100%;margin-bottom:10px}
+
+/* garage */
+.crow{display:flex;gap:12px;align-items:center}
+.car-show{width:96px;height:80px;flex:none;border-radius:14px;position:relative;overflow:hidden;background:linear-gradient(180deg,#2b0b4a 0%,#7a1e6c 52%,#ff6a5c 60%,#1a0629 61%);display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.car-show::after{content:'';position:absolute;left:-40%;right:-40%;bottom:0;height:39%;background-image:linear-gradient(90deg,rgba(255,45,149,.55) 1px,transparent 1px);background-size:12px 100%;transform:perspective(50px) rotateX(40deg);transform-origin:bottom}
+.car-emoji{font-size:44px;position:relative;z-index:1;margin-top:10px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.7))}
+.car-card.locked .car-emoji{filter:brightness(0) drop-shadow(0 0 4px var(--hot))}
+.car-card.maxed{box-shadow:inset 0 0 0 1.5px var(--yellow),0 0 18px rgba(255,210,63,.25)}
+.pips{display:flex;gap:3px;margin:6px 0 5px}
+.pips i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.pips i.on{background:linear-gradient(90deg,var(--pink),var(--orange));box-shadow:0 0 6px var(--pink)}
+.effect{font-size:12px;font-weight:700;color:var(--cyan)}
+.buy.wide{display:block;width:100%;margin-top:10px;padding:11px;font-size:14px}
+
+/* legend */
+.legend-hero{text-align:center;padding:18px 16px;background:linear-gradient(180deg,#4a1470,#26103f)}
+.cred-big{font-family:var(--disp);font-size:46px;color:var(--yellow);text-shadow:0 0 14px rgba(255,210,63,.7);line-height:1.1}
+.cred-label{font-family:var(--script);font-size:22px;color:#fff;margin-bottom:6px}
+.skip-box{background:rgba(0,0,0,.25);border-radius:14px;padding:12px;margin-top:12px}
+.skip-box .gain{font-size:16px}
+.skip-box .gain b{color:var(--yellow);font-size:18px}
+.pbar{height:10px;border-radius:5px;background:rgba(255,255,255,.1);margin:10px 0 6px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--pink));box-shadow:0 0 8px var(--yellow);transition:width .3s}
+.big-btn{display:block;width:100%;margin-top:14px;padding:15px;border-radius:16px;font-family:var(--disp);font-size:17px;background:linear-gradient(180deg,#ffe36e,#ff6a88);color:#3b0a2a;box-shadow:0 5px 0 #9c2a55,0 0 24px rgba(255,140,100,.55)}
+.big-btn:disabled{background:#3b2350;color:#8f7aa8;box-shadow:0 5px 0 #24133a}
+.big-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #9c2a55}
+.perk{display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.perk .pdesc{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.perk .pcost{flex:none;font-family:var(--disp);font-size:14px;color:var(--yellow);text-align:right;min-width:52px}
+.perk.owned{box-shadow:inset 0 0 0 1.5px var(--green)}
+.perk.owned .pcost{color:var(--green)}
+.perk.cant .pcost{color:var(--muted)}
+.muted{color:var(--muted);font-size:13px}
+.tiny{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
+
+/* ---------- overlays ---------- */
+#sheetWrap{position:fixed;inset:0;z-index:50;display:none}
+#sheetWrap.open{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(6,1,12,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .2s}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:520px;max-height:88%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,#3a1460,#1b0830 70%);border-radius:24px 24px 0 0;padding:10px 16px calc(var(--sb) + 18px);
+  box-shadow:0 -10px 40px rgba(255,45,149,.3),inset 0 1px 0 rgba(255,255,255,.12);animation:sheetUp .28s cubic-bezier(.2,.9,.3,1.05)}
+.sheet::before{content:'';display:block;width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+@keyframes sheetUp{from{transform:translate(-50%,100%)}to{transform:translate(-50%,0)}}
+@keyframes fade{from{opacity:0}}
+.sheet h2{font-family:var(--disp);font-size:20px;margin:4px 0 6px;color:#fff;text-shadow:0 0 10px var(--pink)}
+.sheet p{font-size:14px;line-height:1.45;color:#ead9f5;margin:8px 0}
+.sheet .bigicon{font-size:54px;text-align:center;line-height:1.2}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;font-weight:700;font-size:15px;margin-top:10px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.btn.pri{background:linear-gradient(180deg,#ff4fa8,#d81b72);box-shadow:0 4px 0 #8e0f4b}
+.btn.gold{background:linear-gradient(180deg,#ffe36e,#ff9a3c);color:#3b1500;box-shadow:0 4px 0 #a2510f}
+.btn.danger{background:linear-gradient(180deg,#ff5470,#c21a3a);box-shadow:0 4px 0 #6e0c20}
+.btn:disabled{opacity:.5}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+.statline{display:flex;justify-content:space-between;gap:10px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}
+.statline b{color:var(--yellow)}
+
+#toasts{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:520px;top:calc(var(--st) + 68px);z-index:45;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 12px}
+.toast{pointer-events:auto;max-width:100%;background:rgba(38,14,62,.97);border:1px solid var(--hot);border-radius:14px;padding:9px 14px;font-size:13px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 14px rgba(255,45,149,.3);animation:toastIn .25s ease-out}
+.toast.gold{border-color:var(--yellow);box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 18px rgba(255,210,63,.45)}
+.toast.bad{border-color:var(--red)}
+.toast.out{animation:toastOut .35s forwards}
+.toast .muted{font-size:12px}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px) scale(.96)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+
+.float{position:fixed;z-index:44;pointer-events:none;font-family:var(--disp);font-size:19px;color:#fff;white-space:nowrap;text-shadow:0 0 6px var(--pink),0 2px 0 #3b0a4f;animation:floatUp .95s ease-out forwards}
+.float.gold{color:var(--yellow);font-size:24px;text-shadow:0 0 8px #ff9a3c,0 2px 0 #5a2a00}
+.float.bad{color:var(--red);font-size:22px;text-shadow:0 0 8px #000,0 2px 0 #000}
+.float.small{font-size:14px;color:var(--cyan);text-shadow:0 0 6px #000}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-280%) scale(1)}}
+.bill{position:fixed;z-index:43;pointer-events:none;font-size:20px;animation:bill .95s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes bill{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}
+  45%{transform:translate(calc(-50% + var(--dx) * .6),calc(-50% + var(--dy))) rotate(calc(var(--r) * .5));opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) * .2 + 90px)) rotate(var(--r));opacity:0}}
+
+.drop{position:fixed;z-index:42;width:72px;height:72px;border-radius:50%;font-size:42px;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,210,63,.65),rgba(255,210,63,0) 68%);animation:dropIn .45s cubic-bezier(.2,1.4,.4,1),bob 1.8s ease-in-out .45s infinite;touch-action:none;transition:opacity 2s}
+.drop::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px dashed rgba(255,210,63,.85);animation:spin 6s linear infinite}
+.drop.fading{opacity:.35}
+@keyframes dropIn{from{transform:scale(0) rotate(-90deg)}}
+@keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#splash{position:fixed;inset:0;z-index:60;pointer-events:none;display:grid;place-items:center;text-align:center;padding:20px}
+.splash-in{animation:splash 1.7s ease-out forwards}
+.splash-big{font-family:var(--disp);font-size:clamp(40px,13vw,64px);color:#fff;text-shadow:0 0 12px var(--pink),0 0 30px var(--pink),0 4px 0 #3b0a4f;line-height:1.05}
+.splash-small{font-family:var(--script);font-size:26px;color:var(--yellow);text-shadow:0 0 10px var(--orange),0 2px 0 #3b0a4f;margin-top:6px}
+@keyframes splash{0%{opacity:0;transform:scale(.5)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+@keyframes glow{50%{filter:brightness(1.18)}}
+
+/* phone */
+.thread{display:flex;flex-direction:column;gap:8px;margin:8px 0 4px;max-height:44vh;overflow-y:auto;padding:4px 2px;-webkit-user-select:text;user-select:text}
+.bub{max-width:84%;align-self:flex-start;background:#3d1a63;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;line-height:1.38}
+.bub .who{font-size:11px;font-weight:700;color:var(--hot);margin-bottom:2px}
+.bub.me{align-self:flex-end;background:linear-gradient(180deg,#ff4fa8,#d81b72);border-radius:16px 16px 4px 16px}
+.bub.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;padding:2px;text-align:center}
+.offer{background:rgba(0,0,0,.28);border-radius:16px;padding:12px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.offer .gut{font-size:13px;margin-top:6px}
+.offer .gut b{color:var(--yellow)}
+.waiting{font-size:12.5px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;gap:8px;background:rgba(0,0,0,.2);padding:8px 10px;border-radius:10px}
+
+/* menu */
+.menu-seg{margin-bottom:6px}
+.menu-seg button{flex:1;font-size:11px;padding:9px 4px}
+.ach-info{background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;font-size:13px;min-height:44px;margin-top:8px}
+.ach-info b{color:var(--yellow)}
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin-top:10px}
+.ach{aspect-ratio:1;border-radius:14px;background:var(--panel);display:grid;place-items:center;font-size:26px;box-shadow:inset 0 0 0 1px var(--line)}
+.ach.got{background:radial-gradient(circle at 30% 25%,#7a3fb0,#33165a);box-shadow:inset 0 0 0 1.5px var(--yellow),0 0 10px rgba(255,210,63,.3)}
+.ach:not(.got){filter:grayscale(1);opacity:.35}
+.stat-row{display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+.stat-row b{color:var(--cyan);text-align:right}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:15px;width:100%;text-align:left}
+.sw{width:48px;height:28px;border-radius:14px;background:#4a3260;position:relative;transition:.2s;flex:none}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--pink);box-shadow:0 0 10px rgba(255,45,149,.6)}
+.sw.on::after{left:23px}
+textarea{width:100%;height:110px;border-radius:12px;background:#12051f;color:var(--text);border:1px solid var(--line);padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;-webkit-user-select:text;user-select:text;resize:none}
+
+/* intro */
+.intro{text-align:center}
+.intro-title{font-family:var(--disp);font-size:clamp(34px,11vw,46px);color:#fff;text-shadow:0 0 10px var(--pink),0 0 26px var(--pink),0 4px 0 #3b0a4f;line-height:1;margin-top:6px}
+.intro-sub{font-family:var(--script);font-size:30px;color:var(--yellow);text-shadow:0 0 12px var(--orange);margin-top:-2px}
+.howto{text-align:left;display:grid;gap:8px;margin:12px 0 4px}
+.howto div{background:rgba(0,0,0,.25);border-radius:12px;padding:9px 12px;font-size:13.5px;line-height:1.35}
+/* ---------- v1.1: street overlay ---------- */
+.scene-btn{position:absolute;top:8px;z-index:5;height:40px;border-radius:14px;background:rgba(19,5,31,.82);box-shadow:inset 0 0 0 1px var(--line),0 4px 14px rgba(0,0,0,.4);display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;font-weight:700}
+.scene-btn:active{transform:scale(.95)}
+.scene-btn.jobs{left:8px;font-size:20px}
+.scene-btn.jobs .badge{top:-6px;right:-6px}
+.scene-btn.wanted{right:8px;flex-direction:column;justify-content:center;gap:3px;padding:4px 10px}
+.wstars{font-size:14px;letter-spacing:1px;color:rgba(255,255,255,.22);line-height:1}
+.wstars b{color:var(--yellow);text-shadow:0 0 6px var(--orange)}
+.wbar{display:block;width:78px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.wbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--yellow),var(--red));transition:width .3s}
+.scene-btn.wanted.hot{box-shadow:inset 0 0 0 1.5px var(--red),0 0 16px rgba(255,59,92,.6);animation:siren .8s ease-in-out infinite}
+@keyframes siren{0%,100%{box-shadow:inset 0 0 0 1.5px var(--red),0 0 16px rgba(255,59,92,.7)}50%{box-shadow:inset 0 0 0 1.5px #3d8bff,0 0 16px rgba(61,139,255,.7)}}
+.buffs{top:56px!important}
+.laylow-pill{border-color:var(--cyan)!important;box-shadow:0 0 10px rgba(45,226,230,.5)!important}
+
+/* heat card */
+.heat-card .hc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.heat-card .wstars{font-size:20px}
+.heat-meter{height:12px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;margin:10px 0 6px;box-shadow:inset 0 0 0 1px var(--line)}
+.heat-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff8c42,#ff3b5c);box-shadow:0 0 10px var(--red);transition:width .3s}
+.heat-card .row2 .buy{flex:1;padding:10px 6px}
+
+/* ---------- empire ---------- */
+.emp-seg{margin-bottom:12px;position:sticky;top:-12px;z-index:3;background:rgba(19,5,31,.95);padding:4px;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.emp-seg button{flex:1;font-size:12px;padding:10px 4px}
+.ic .cnt{position:absolute;right:-5px;bottom:-5px;min-width:24px;height:20px;padding:0 5px;border-radius:10px;background:var(--cyan);color:#06202b;font-family:var(--disp);font-size:11px;display:grid;place-items:center;box-shadow:0 0 8px rgba(45,226,230,.6)}
+.ic{position:relative}
+.bbar{margin-top:8px;height:34px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.bbar .fill{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#1499b8,var(--cyan));box-shadow:0 0 12px rgba(45,226,230,.6)}
+.bbar.fast .fill{width:100%!important;background:repeating-linear-gradient(45deg,#1499b8 0 10px,#2de2e6 10px 20px);background-size:28px 28px;animation:stripes .5s linear infinite}
+@keyframes stripes{to{background-position:28px 0}}
+.bbar.idle{box-shadow:inset 0 0 0 1.5px var(--yellow),0 0 12px rgba(255,210,63,.35);animation:glow 1.2s ease-in-out infinite}
+.bbar .htext{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none;padding:0 6px;text-align:center}
+.biz-card .row2{gap:8px;margin-top:10px}
+.biz-card .row2 .buy{flex:1;min-width:0}
+.buy.mgr{background:linear-gradient(180deg,#9d4edd,#6a1fb0);box-shadow:0 4px 0 #3d0f6b,0 0 12px rgba(157,78,221,.4)}
+.buy.mgr.off{background:#3b2350;box-shadow:0 4px 0 #24133a}
+.mgr-tag{color:var(--green)!important}
+.biz-card.locked{opacity:.55}
+
+/* map */
+.map-card{padding:8px}
+#map{display:block;width:100%;height:auto;border-radius:14px}
+#map .d{stroke:rgba(255,110,199,.35);stroke-width:1.5;fill:#2a0e45;cursor:pointer;transition:fill .3s}
+#map .d.avail{fill:#3d1263;stroke:var(--yellow);stroke-width:2.5;stroke-dasharray:6 4;animation:dash 1s linear infinite}
+#map .d.owned{fill:url(#ownedGrad);stroke:#fff;stroke-width:1.5}
+#map .d.taking{fill:url(#takeGrad);stroke:var(--orange);stroke-width:2.5;animation:dash .5s linear infinite;stroke-dasharray:6 4}
+#map .d.locked{fill:#1d0a30}
+@keyframes dash{to{stroke-dashoffset:-20}}
+#map .lbl{pointer-events:none;text-anchor:middle;font-family:'Rubik',system-ui,sans-serif;font-weight:700;fill:#fff;paint-order:stroke;stroke:#13051f;stroke-width:3px}
+#map .lbl.lock{fill:rgba(255,255,255,.4)}
+.turf-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.turf-row .ic{width:44px;height:44px;font-size:22px}
+.turf-row .tstat{flex:none;font-size:12px;font-weight:700;text-align:right}
+.turf-row.owned{box-shadow:inset 0 0 0 1.5px var(--green)}
+
+/* casino jobs */
+.cz-top{display:flex;align-items:center;justify-content:space-between}.cz-tries{font-size:22px;letter-spacing:3px;margin-top:2px}.cz-tries small{font-size:13px;letter-spacing:0;color:var(--muted)}
+.cz-card{text-align:center}#czDial{display:block;width:190px;height:190px;margin:2px auto 8px;touch-action:manipulation}#czDial.bad{animation:czbad .35s}@keyframes czbad{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.cz-cases{position:relative;height:96px;width:270px;margin:6px auto 8px}.cz-cases button{position:absolute;left:0;top:8px;width:82px;height:82px;font-size:58px;line-height:82px;border-radius:18px;transition:transform .3s ease-in-out}.cz-cases button i{position:absolute;inset:0;font-style:normal;font-size:36px;line-height:58px;opacity:0;transform:translateY(8px);transition:.2s}.cz-cases button.show i{opacity:1;transform:translateY(-16px)}.cz-cases button.ok{background:rgba(65,224,138,.25)}.cz-cases button.no{background:rgba(255,59,92,.25)}.cz-cases.pick button{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line)}
+.gone{display:none!important}
+.scene-btn.x2{left:8px;top:56px;font-family:var(--disp);color:var(--yellow);font-size:14px}
+.landmarks{position:absolute;left:0;right:0;bottom:29%;display:flex;justify-content:center;gap:3px;font-size:21px;pointer-events:none;z-index:2;filter:drop-shadow(0 0 6px rgba(255,120,190,.7))}
+.cresult{text-align:center;font-weight:700;min-height:22px;margin:4px 0}
+.cresult.win{color:var(--green)}.cresult.lose{color:var(--red)}
+@keyframes dealIn{from{transform:translateY(-14px) rotate(-8deg);opacity:0}}
+
+/* jobs sheet */
+.daily-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
+.dday{border-radius:10px;background:rgba(0,0,0,.3);text-align:center;padding:6px 0;font-size:10px;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.dday b{display:block;font-size:17px;margin-bottom:2px}
+.dday.done{background:rgba(61,255,162,.12);box-shadow:inset 0 0 0 1px rgba(61,255,162,.5);color:var(--green)}
+.dday.today{box-shadow:inset 0 0 0 2px var(--yellow),0 0 12px rgba(255,210,63,.45);color:#fff;animation:glow 1.2s ease-in-out infinite}
+.job{background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.job .jt{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
+.job .jr{font-size:12px;color:var(--yellow);flex:none}
+.job .pbar{margin:8px 0 6px}
+.job .jbtns{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.job .jbtns .buy{min-width:96px;padding:8px}
+.job.complete{box-shadow:inset 0 0 0 1.5px var(--green),0 0 14px rgba(61,255,162,.25)}
+.tab{font-size:9.5px;letter-spacing:.2px}.tab .ti{font-size:21px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="btnPhone" aria-label="Messages">📱<span class="badge hide" id="phoneBadge">1</span></button>
+    <div class="money"><div class="cash" id="cash">$0</div><div class="cps" id="cps">$0/s</div></div>
+    <button class="icon-btn" id="btnFull" aria-label="Full screen">⛶</button>
+    <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
+  </header>
+
+  <main id="main">
+    <!-- STREET -->
+    <section class="screen active" id="screen-street">
+      <div class="ticker"><div class="ticker-tag">NEWS</div><div class="ticker-track"><span id="tickerText"></span></div></div>
+      <div class="scene" id="scene">
+        <div class="stars" id="stars"></div>
+        <svg class="skyline" id="skyline" viewBox="0 0 400 100" preserveAspectRatio="xMidYMax slice"></svg>
+        <div class="floor"></div>
+        <svg class="palm l" viewBox="0 0 120 260"><use href="#palm"/></svg>
+        <svg class="palm r" viewBox="0 0 120 260"><use href="#palm"/></svg>
+        <div class="landmarks" id="landmarks"></div>
+        <div class="buffs" id="buffs"></div>
+        <button class="scene-btn x2 gone" id="btnX2" data-act="x2" aria-label="Double cash for 2 minutes">2× cash</button>
+        <button class="scene-btn jobs" id="btnJobs" data-act="jobs" aria-label="Daily reward and contracts">📋<span class="badge hide" id="jobsBadge">!</span></button>
+        <button class="scene-btn wanted" id="btnWanted" data-act="wanted" aria-label="Wanted level"><span class="wstars" id="wStars"></span><span class="wbar"><i id="wFill"></i></span></button>
+        <button id="sun" aria-label="Tap to hustle"><div class="sun-glow"></div><div class="sun-vis"></div><div class="sun-glyph">$</div></button>
+        <div class="tapinfo"><div class="rank" id="rank">Fresh Off the Bus</div><div class="tp" id="tapPower">TAP THE SUN TO HUSTLE</div></div>
+      </div>
+      <div class="street-bottom">
+        <button class="chip" id="chipA"><span class="ci">💰</span><span class="ct"></span></button>
+        <button class="chip" id="chipB"><span class="ci">🎯</span><span class="ct"></span></button>
+      </div>
+    </section>
+
+    <!-- CREW -->
+    <section class="screen" id="screen-crew">
+      <div class="section-title"><span>Upgrades</span><button class="mini hide" id="btnBuyAll" data-act="buyAllUps">Buy all ⚡</button></div>
+      <div class="ups" id="ups"></div>
+      <div class="section-title"><span>Crew <small id="crewSummary"></small></span>
+        <div class="seg" id="buyAmt"><button data-n="1">×1</button><button data-n="10">×10</button><button data-n="100">×100</button><button data-n="max">MAX</button></div>
+      </div>
+      <div id="crewList"></div>
+    </section>
+
+    <!-- HEISTS -->
+    <section class="screen" id="screen-heists">
+      <div class="note">Heists pay out based on your income. <b>Tap a running heist’s bar to floor it</b> and finish faster. Collecting sends the crew right back out.</div>
+      <div class="card heat-card" id="heatCard"><div class="hc-top"><div><div class="hname">🚨 Wanted level</div><div class="wstars" id="hcStars"></div></div><button class="mini" data-act="wanted">Details</button></div><div class="heat-meter"><i id="hcFill"></i></div><div class="muted" id="hcText"></div><div class="row2" style="margin-top:10px;gap:8px"><button class="buy" id="hcBribe" data-act="bribe"></button><button class="buy mgr" id="hcLay" data-act="laylow">🏝️ Lay low</button></div></div>
+      <button class="hbtn collect collect-all hide" id="btnCollectAll" data-act="collectAll">Collect all 💰</button>
+      <div id="heistList"></div>
+    </section>
+
+    <!-- EMPIRE -->
+    <section class="screen" id="screen-empire">
+      <div class="seg emp-seg" id="empSeg"><button data-sub="biz" class="on">🏪 Business</button><button data-sub="turf">🗺️ Turf</button><button data-sub="casino">💎 Casino</button></div>
+      <div id="emp-biz" class="sub">
+        <div class="note">Businesses make money on their own timer. <b>Tap a bar to run it</b>, or hire a manager to run it forever, even while you’re away. Owning 25, 50, 100, 200… of one doubles its speed.</div>
+        <div class="section-title"><span>Businesses <small id="bizSummary"></small></span>
+          <div class="seg" id="bizAmt"><button data-n="1">×1</button><button data-n="10">×10</button><button data-n="100">×100</button><button data-n="max">MAX</button></div>
+        </div>
+        <div id="bizList"></div>
+      </div>
+      <div id="emp-turf" class="sub hide">
+        <div class="card map-card"><svg id="map" viewBox="0 0 360 430" aria-label="Map of Port Solara"></svg></div>
+        <div id="turfInfo"></div>
+        <div class="section-title"><span>Districts <small id="turfSummary"></small></span></div>
+        <div id="turfList"></div>
+      </div>
+      <div id="emp-casino" class="sub hide">
+        <div class="note">The <b>Golden Flamingo</b> is the richest casino in town. You don’t play its games. <b>You rob it.</b> No bets, and you always keep what you grab.</div>
+        <div class="card cz-top"><div><div class="muted">Break-ins left</div><div class="cz-tries" id="czTries"></div></div><button class="mini" id="czMore" data-act="czMore">+3 (ad spot)</button></div>
+        <div class="section-title"><span>🔐 Crack the Vault</span><small>4 locks, each pays more</small></div>
+        <div class="card cz-card" id="czVault">
+          <svg id="czDial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#1a0a2c" stroke="#ffcf4a" stroke-width="5"/><circle cx="100" cy="100" r="74" fill="none" stroke="#3b2350" stroke-width="20"/><path id="czZone" fill="none" stroke="#41e08a" stroke-width="20"/><g id="czNeedle"><rect x="97" y="12" width="6" height="42" rx="3" fill="#fff"/></g><circle cx="100" cy="100" r="42" fill="#2b1145" stroke="#ffcf4a" stroke-width="4"/><text id="czNum" x="100" y="113" text-anchor="middle" font-size="36" font-weight="800" fill="#ffe36e">1</text></svg>
+          <div class="cresult" id="czVaultMsg">Tap when the needle is in the green.</div>
+          <button class="hbtn collect" id="czVaultBtn" data-act="czVault">Start cracking</button>
+        </div>
+        <div class="section-title"><span>💼 Follow the Briefcase</span><small>5 rounds, faster each time</small></div>
+        <div class="card cz-card">
+          <div class="cz-cases" id="czCases"><button data-act="czPick" data-id="0" aria-label="Briefcase 1">💼<i>💵</i></button><button data-act="czPick" data-id="1" aria-label="Briefcase 2">💼<i>💵</i></button><button data-act="czPick" data-id="2" aria-label="Briefcase 3">💼<i>💵</i></button></div>
+          <div class="cresult" id="czCaseMsg">One case has the cash. Keep your eyes on it.</div>
+          <button class="hbtn collect" id="czCaseBtn" data-act="czCase">Start watching</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GARAGE -->
+    <section class="screen" id="screen-garage">
+      <div class="note">Every ride gives a boost for this run. <b>Tune them up to Lv 10</b> to stack the bonus.</div>
+      <div id="carList"></div>
+    </section>
+
+    <!-- LEGEND -->
+    <section class="screen" id="screen-legend">
+      <div class="card legend-hero">
+        <div class="cred-big" id="lgCred">★ 0</div>
+        <div class="cred-label">Street Cred</div>
+        <div class="muted" id="lgBonus"></div>
+        <div class="skip-box">
+          <div class="gain" id="lgGain"></div>
+          <div class="pbar"><i id="lgBar"></i></div>
+          <div class="muted" id="lgNext"></div>
+        </div>
+        <button class="big-btn" id="btnSkip" data-act="skip">🚌 Skip Town</button>
+        <div class="tiny">Skipping town resets your cash, crew, upgrades, cars and heists. You keep your Cred, perks, achievements, heist mastery and stats.</div>
+      </div>
+      <div class="section-title"><span>Legend Perks</span><small>Bought with ★, kept forever</small></div>
+      <div id="perkList"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab active" data-tab="street"><span class="ti">🌅</span>Street<i class="dot"></i></button>
+    <button class="tab" data-tab="crew"><span class="ti">👥</span>Crew<i class="dot"></i></button>
+    <button class="tab" data-tab="heists"><span class="ti">💰</span>Heists<i class="dot"></i></button>
+    <button class="tab" data-tab="empire"><span class="ti">🏙️</span>Empire<i class="dot"></i></button>
+    <button class="tab" data-tab="garage"><span class="ti">🏎️</span>Garage<i class="dot"></i></button>
+    <button class="tab" data-tab="legend"><span class="ti">⭐</span>Legend<i class="dot"></i></button>
+  </nav>
+</div>
+
+<div id="fx"></div>
+<div id="toasts"></div>
+<div id="sheetWrap"><div class="backdrop"></div><div class="sheet" id="sheet"></div></div>
+<div id="splash"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="palm" viewBox="0 0 120 260">
+      <path d="M60 260 C58 205 52 150 63 95" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+      <path d="M63 95 C42 72 16 74 2 98 C20 84 42 84 63 99Z"/>
+      <path d="M63 95 C48 60 26 48 8 54 C30 58 46 72 61 98Z"/>
+      <path d="M63 95 C62 62 72 38 90 26 C78 46 70 66 66 97Z"/>
+      <path d="M63 95 C84 64 106 58 120 68 C100 68 84 78 66 98Z"/>
+      <path d="M63 95 C90 86 112 98 118 122 C104 106 86 100 64 100Z"/>
+      <path d="M63 95 C44 98 30 116 26 140 C38 120 50 108 64 100Z"/>
+      <circle cx="60" cy="101" r="4.5"/><circle cx="67" cy="103" r="4.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+'use strict';
+/* =============================================================
+   SUNSET HEAT: PORT SOLARA
+   A neon crime clicker. One file, no build step, no libraries.
+   Progress saves in the browser (localStorage).
+   ============================================================= */
+
+// ---------- constants & helpers ----------
+const SAVE_KEY = 'sunsetHeat.save.v1';
+const VERSION = '1.1.0';
+const SAVE_VERSION = 2;
+const BACKUP_KEY = 'sunsetHeat.backup.v1';
+const CRED_DIV = 1e9;                 // all-time $ for the first Street Cred (cube-root curve)
+const MASTERY = [5, 15, 40, 100, 250];
+const CAR_MAX = 10, CAR_GROWTH = 3.2, CREW_GROWTH = 1.15;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const now = () => Date.now();
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+const setText = (el, v) => { v = String(v); if (el._t !== v) { el._t = v; el.textContent = v; } };
+const setHTML = (el, v) => { if (el._h !== v) { el._h = v; el.innerHTML = v; } };
+
+const SUF = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'UDc', 'DDc', 'TDc', 'QaDc', 'QiDc', 'SxDc', 'SpDc', 'OcDc', 'NoDc', 'Vg', 'UVg', 'DVg', 'TVg', 'QaVg', 'QiVg', 'SxVg', 'SpVg', 'OcVg', 'NoVg', 'Tg'];
+function fmt(n) {
+  if (!isFinite(n)) return '∞';
+  if (n < 0) return '-' + fmt(-n);
+  if (n < 1000) return (n < 10 && n % 1 !== 0) ? String(Math.floor(n * 10) / 10) : String(Math.floor(n));
+  if (state && state.settings.sci) return n.toExponential(2).replace('e+', 'e');
+  let e = Math.floor(Math.log10(n) / 3);
+  let v = n / Math.pow(10, e * 3);
+  if (v >= 999.995) { v /= 1000; e++; }
+  if (e >= SUF.length) return n.toExponential(2).replace('e+', 'e');
+  return (v >= 100 ? v.toFixed(1) : v.toFixed(2)) + SUF[e];
+}
+const money = n => '$' + fmt(n);
+const pctS = v => (Math.round(v * 1000) / 10) + '%';
+function fmtTime(s) {
+  s = Math.max(0, Math.ceil(s));
+  if (s < 60) return s + 's';
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  if (d) return `${d}d ${h}h`;
+  if (h) return `${h}h ${String(m).padStart(2, '0')}m`;
+  return `${m}m ${String(sec).padStart(2, '0')}s`;
+}
+
+// ---------- game data ----------
+const CREW = [
+  { id: 'lookout',     name: 'Lookout',          plural: 'Lookouts',          icon: '👀', base: 15,     cps: 0.1,   desc: 'Whistles when the cops roll by.' },
+  { id: 'pickpocket',  name: 'Pickpocket',       plural: 'Pickpockets',       icon: '🤏', base: 100,    cps: 1,     desc: 'Works the boardwalk tourists.' },
+  { id: 'driver',      name: 'Getaway Driver',   plural: 'Getaway Drivers',   icon: '🚗', base: 1100,   cps: 8,     desc: 'Knows every alley in town.' },
+  { id: 'hacker',      name: 'Hacker',           plural: 'Hackers',           icon: '💻', base: 12000,  cps: 47,    desc: 'Runs scams off beach-bar Wi-Fi.' },
+  { id: 'safecracker', name: 'Safecracker',      plural: 'Safecrackers',      icon: '🔐', base: 1.3e5,  cps: 260,   desc: 'Listens to tumblers like music.' },
+  { id: 'muscle',      name: 'Muscle',           plural: 'Muscle',            icon: '💪', base: 1.4e6,  cps: 1400,  desc: 'Very persuasive. Says very little.' },
+  { id: 'fixer',       name: 'Fixer',            plural: 'Fixers',            icon: '🕴️', base: 2e7,    cps: 7800,  desc: 'Knows a guy who knows a guy.' },
+  { id: 'smuggler',    name: 'Smuggler',         plural: 'Smugglers',         icon: '🚤', base: 3.3e8,  cps: 44000, desc: 'Runs cargo through the keys at night.' },
+  { id: 'pilot',       name: 'Bush Pilot',       plural: 'Bush Pilots',       icon: '🛩️', base: 5.1e9,  cps: 2.6e5, desc: 'Lands on any straight-ish road.' },
+  { id: 'insider',     name: 'Inside Cop',       plural: 'Inside Cops',       icon: '👮', base: 7.5e10, cps: 1.6e6, desc: 'Loses paperwork on purpose.' },
+  { id: 'lawyer',      name: 'Slick Lawyer',     plural: 'Slick Lawyers',     icon: '⚖️', base: 1e12,   cps: 1e7,   desc: 'Gets charges dropped. Bills hourly.' },
+  { id: 'official',    name: 'City Official',    plural: 'City Officials',    icon: '🎩', base: 1.4e13, cps: 6.5e7, desc: 'Permits? Approved. All of them.' },
+  { id: 'partner',     name: 'Overseas Partner', plural: 'Overseas Partners', icon: '🌐', base: 1.7e14, cps: 4.3e8, desc: 'Moves money across three oceans.' },
+];
+
+const HEISTS = [
+  { id: 'gas',      name: 'Gas Station Stickup',  icon: '⛽', req: { lookout: 1 },                  time: 10,   pay: 6,    base: 12,     chance: .95, desc: 'In, out, and grab some jerky.' },
+  { id: 'pawn',     name: 'Pawn Shop Smash',      icon: '💍', req: { lookout: 5, pickpocket: 3 },    time: 30,   pay: 20,   base: 90,     chance: .90, desc: 'That guitar was “here a minute ago.”' },
+  { id: 'truck',    name: 'Armored Truck Jack',   icon: '🚚', req: { pickpocket: 10, driver: 5 },    time: 60,   pay: 42,   base: 1900,   chance: .86, desc: 'Box it in on the causeway.' },
+  { id: 'jewel',    name: 'Jewelry Store Grab',   icon: '💎', req: { driver: 10, hacker: 5 },        time: 90,   pay: 65,   base: 2e4,    chance: .83, desc: 'Smash, grab, and look fabulous.' },
+  { id: 'bank',     name: 'Downtown Bank Job',    icon: '🏦', req: { hacker: 15, safecracker: 5 },   time: 150,  pay: 112,  base: 2.9e5,  chance: .80, desc: 'The classic. Masks optional.' },
+  { id: 'yacht',    name: 'Yacht Party Score',    icon: '🛥️', req: { safecracker: 15, muscle: 5 },   time: 240,  pay: 187,  base: 3.1e6,  chance: .78, desc: 'Crash the party. Leave with the yacht.' },
+  { id: 'casino',   name: 'Casino Vault',         icon: '🎰', req: { muscle: 15, fixer: 5 },         time: 360,  pay: 288,  base: 4e7,    chance: .75, desc: 'The house always wins. Until tonight.' },
+  { id: 'museum',   name: 'Museum Art Lift',      icon: '🖼️', req: { fixer: 15, smuggler: 5 },       time: 480,  pay: 398,  base: 6.4e8,  chance: .72, desc: 'Swap the masterpiece for a printout.' },
+  { id: 'cargo',    name: 'Cargo Plane Snatch',   icon: '✈️', req: { smuggler: 15, pilot: 5 },       time: 600,  pay: 516,  base: 1e10,   chance: .70, desc: 'Take the whole plane. Why not.' },
+  { id: 'evidence', name: 'Evidence Locker',      icon: '🗄️', req: { pilot: 15, insider: 5 },        time: 720,  pay: 648,  base: 1.5e11, chance: .68, desc: 'Rob the cops. With a cop.' },
+  { id: 'island',   name: 'Island Compound Raid', icon: '🏝️', req: { insider: 15, lawyer: 5 },       time: 900,  pay: 837,  base: 2e12,   chance: .66, desc: 'A billionaire’s island. Lightly guarded.' },
+  { id: 'reserve',  name: 'Federal Gold Reserve', icon: '🪙', req: { lawyer: 15, official: 5 },      time: 1200, pay: 1150, base: 2.8e13, chance: .63, desc: 'Bring a bigger truck.' },
+  { id: 'bigone',   name: 'The Big One',          icon: '🌅', req: { official: 15, partner: 5 },     time: 1800, pay: 1800, base: 3.6e14, chance: .60, desc: 'The score they’ll make movies about.' },
+];
+
+const CARS = [
+  { id: 'beater',  name: 'Rusty Beater',       icon: '🚗', base: 200,    eff: 'tap',     amt: .25,  desc: 'Duct tape and hope.' },
+  { id: 'gator',   name: 'Gator Muscle',       icon: '🏎️', base: 4e4,    eff: 'speed',   amt: .03, desc: 'Loud. Fast. Slightly illegal.' },
+  { id: 'van',     name: 'Panel Van',          icon: '🚐', base: 6e5,    eff: 'pay',     amt: .05, desc: 'Fits a lot of “merchandise.”' },
+  { id: 'bike',    name: 'Vortex Superbike',   icon: '🏍️', base: 9e6,    eff: 'success', amt: .01, desc: 'Splits lanes and alibis.' },
+  { id: 'boat',    name: 'Riptide Speedboat',  icon: '🚤', base: 1.5e8,  eff: 'income',  amt: .05, desc: 'Outruns the coast guard.' },
+  { id: 'convert', name: 'Sunset Convertible', icon: '🚘', base: 3e9,    eff: 'luck',    amt: .05, desc: 'Top down, luck up.' },
+  { id: 'suv',     name: 'Armored SUV',        icon: '🚙', base: 6e10,   eff: 'success', amt: .01, desc: 'Bulletproof and bougie.' },
+  { id: 'chopper', name: 'Skyline Chopper',    icon: '🚁', base: 1.2e12, eff: 'speed',   amt: .03, desc: 'Traffic is for other people.' },
+  { id: 'hyper',   name: 'Midnight Hypercar',  icon: '🏁', base: 2.5e13, eff: 'income',  amt: .1,  desc: '0 to 200 before you blink.' },
+  { id: 'jet',     name: 'Solara Private Jet', icon: '🛫', base: 5e14,   eff: 'pay',     amt: .1,  desc: 'Wheels up. Problems down.' },
+];
+const EFFECT_TEXT = {
+  tap: v => `Taps +${pctS(v)}`,
+  speed: v => `Heists +${pctS(v)} faster`,
+  pay: v => `Heist payouts +${pctS(v)}`,
+  success: v => `Heist success +${pctS(v)}`,
+  income: v => `All income +${pctS(v)}`,
+  luck: v => `Lucky drops +${pctS(v)} more often`,
+};
+
+// Upgrades
+const CREW_TIERS = [
+  { at: 1, mult: 10, name: 'Street-Smart' }, { at: 5, mult: 50, name: 'Pro-Gear' }, { at: 25, mult: 500, name: 'Tight-Knit' },
+  { at: 50, mult: 5e4, name: 'Veteran' }, { at: 100, mult: 5e6, name: 'Elite' }, { at: 150, mult: 5e8, name: 'Legendary' },
+  { at: 200, mult: 5e10, name: 'Untouchable' }, { at: 250, mult: 5e12, name: 'Mythic' },
+];
+const UPGRADES = [];
+CREW.forEach(c => CREW_TIERS.forEach((t, i) => UPGRADES.push({
+  id: `c_${c.id}_${i}`, icon: c.icon, mark: ROMAN[i], name: `${t.name} ${c.plural}`, cost: c.base * t.mult,
+  desc: `${c.plural} earn twice as much.`,
+  unlock: () => (state.crew[c.id] || 0) >= t.at,
+  apply: m => { m.crewTier[c.id] = (m.crewTier[c.id] || 0) + 1; },
+})));
+const earnedGate = div => cost => () => state.runEarned >= cost / div;
+[
+  ['t1', 'Quick Fingers',     '✋', 100,    m => { m.tapMult *= 2; }, 'Taps earn ×2.', () => state.taps >= 15 || state.runEarned >= 60],
+  ['t2', 'Brass Knuckles',    '👊', 600,    m => { m.tapMult *= 2; }, 'Taps earn ×2.', () => state.runEarned >= 300],
+  ['t3', 'Lucky Wristwatch',  '⌚', 1.5e4,  m => { m.tapMult *= 2; }, 'Taps earn ×2.', () => state.runEarned >= 5e3],
+  ['t4', 'Sleight of Hand',   '🪄', 1.5e5,  m => { m.tapCps += .01; }, 'Each tap also earns 1% of your income per second.'],
+  ['t5', 'Smooth Operator',   '🕶️', 1.5e7,  m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+  ['t6', 'Velvet Gloves',     '🧤', 1.5e9,  m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+  ['t7', 'Golden Touch',      '✨', 1.5e11, m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+  ['t8', 'Diamond Grip',      '💠', 1.5e13, m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+  ['t9', 'Legendary Swagger', '🦚', 1.5e15, m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+  ['t10', 'Mythic Hustle',    '🔱', 1.5e18, m => { m.tapCps += .01; }, 'Taps earn another +1% of your income per second.'],
+].forEach(([id, name, icon, cost, apply, desc, gate]) => UPGRADES.push({ id, name, icon, cost, apply, desc, unlock: gate || earnedGate(5)(cost) }));
+[
+  ['g1', 'Burner Phone',      '📞', 5e4,  .10], ['g2', 'Pastel Suit',     '👔', 5e6,  .10],
+  ['g3', 'Beachfront Hideout','🏖️', 5e8,  .15], ['g4', 'Neon Nightclub',  '🪩', 5e10, .15],
+  ['g5', 'Penthouse Office',  '🏙️', 5e12, .20], ['g6', 'Private Island',  '⛱️', 5e14, .20],
+  ['g7', 'Offshore Accounts', '💳', 5e16, .25], ['g8', 'Your Own Bank',   '🏛️', 5e18, .25],
+  ['g9', 'Statue of You',     '🗽', 5e20, .30], ['g10', 'Sunset Dynasty', '🌇', 5e22, .30],
+].forEach(([id, name, icon, cost, pct]) => UPGRADES.push({ id, name, icon, cost, desc: `All income +${pctS(pct)}.`, apply: m => { m.globalPct += pct; }, unlock: earnedGate(4)(cost) }));
+[
+  ['h1', 'Planning Board',    '📋', 3e3,  1,   m => { m.heistPay += .25; }, 'Heist payouts +25%.'],
+  ['h2', 'Police Scanner',    '📻', 2e5,  8,   m => { m.heistSuccess += .05; }, 'Heist success +5%.'],
+  ['h3', 'Stolen Blueprints', '📐', 8e6,  20,  m => { m.heistSpeed += .15; }, 'Heists run 15% faster.'],
+  ['h4', 'Thermal Lance',     '🔥', 6e8,  40,  m => { m.heistPay += .5; }, 'Heist payouts +50%.'],
+  ['h5', 'Crooked Appraiser', '🧐', 5e10, 75,  m => { m.heistPay += .5; }, 'Heist payouts +50%.'],
+  ['h6', 'Satellite Uplink',  '🛰️', 4e12, 120, m => { m.heistSpeed += .15; }, 'Heists run 15% faster.'],
+  ['h7', 'Ghost Protocol',    '👻', 3e14, 200, m => { m.heistSuccess += .05; m.heistPay += .5; }, 'Heist success +5% and payouts +50%.'],
+  ['h8', 'Master Plan',       '🧠', 2e16, 300, m => { m.heistPay += 1; }, 'Heist payouts +100%.'],
+].forEach(([id, name, icon, cost, wins, apply, desc]) => UPGRADES.push({ id, name, icon, cost, apply, desc: `${desc} (Needs ${wins} heist win${wins > 1 ? 's' : ''}.)`, unlock: () => state.stats.heistWins >= wins }));
+[
+  ['e1', 'Street Ears',       '👂', 7.7e4,  3,  m => { m.eventFreq += .15; }, 'Lucky drops show up 15% more often.'],
+  ['e2', 'Lucky Dice',        '🎲', 7.7e6,  8,  m => { m.eventDur += .5; }, 'Lucky drops stay on screen 50% longer.'],
+  ['e3', 'Four-Leaf Palm',    '🍀', 7.7e8,  15, m => { m.eventPower += 1; }, 'Lucky drop effects last twice as long.'],
+  ['e4', 'Rabbit’s Foot',     '🐇', 7.7e10, 30, m => { m.eventFreq += .15; }, 'Lucky drops show up 15% more often.'],
+  ['e5', 'Horseshoe Hubcaps', '🧲', 7.7e12, 50, m => { m.eventPower += .5; }, 'Lucky drop effects last 50% longer.'],
+].forEach(([id, name, icon, cost, n, apply, desc]) => UPGRADES.push({ id, name, icon, cost, apply, desc, unlock: () => state.stats.events >= n }));
+
+// City projects: big one-time buys that fill the long waits. Each one lights up on the skyline.
+const PROJECTS = [
+  ['p1', 'Neon Billboard', '🪧', 8e6], ['p2', 'Rooftop Pool', '🏊', 1.2e8], ['p3', 'Ferris Wheel', '🎡', 1.6e9], ['p4', 'Radio Tower', '📡', 1.1e10],
+  ['p5', 'Football Stadium', '🏟️', 4e10], ['p6', 'Sky Bridge', '🌉', 1.6e11], ['p7', 'Airport', '🛫', 6e11], ['p8', 'Space Needle', '🗼', 6e12], ['p9', 'Volcano Resort', '🌋', 8e13], ['p10', 'Moon Launchpad', '🚀', 2e15]];
+PROJECTS.forEach(([id, name, icon, cost]) => UPGRADES.push({ id, name, icon, mark: '🏗️', cost, project: true, desc: 'City project: all income ×1.25, and it lights up your skyline.', apply: m => { m.incomeMult *= 1.25; }, unlock: earnedGate(3)(cost) }));
+
+const PERKS = [
+  { id: 'quick',    name: 'Quick Hands',    icon: '👋', cost: 1,   desc: 'Taps earn 3× more.', apply: m => { m.tapMult *= 3; } },
+  { id: 'contacts', name: 'Old Contacts',   icon: '📇', cost: 3,   desc: 'Start each run with 10 Lookouts, 10 Pickpockets and 3 Getaway Drivers.', apply: () => {} },
+  { id: 'getaway',  name: 'Getaway Expert', icon: '💨', cost: 6,   desc: 'Heists run 25% faster.', apply: m => { m.heistSpeed += .25; } },
+  { id: 'owl',      name: 'Night Owl',      icon: '🦉', cost: 10,  desc: 'Earn 100% while you’re away (not 50%), for up to 24 hours.', apply: m => { m.offlineRate = 1; m.offlineCap = 24 * 3600; } },
+  { id: 'charm',    name: 'Lucky Charm',    icon: '🧿', cost: 20,  desc: 'Lucky drops show up 30% more often and stay 50% longer.', apply: m => { m.eventFreq += .3; m.eventDur += .5; } },
+  { id: 'talker',   name: 'Smooth Talker',  icon: '🗣️', cost: 35,  desc: 'Crew costs 10% less. Phone deals work out 10% more often.', apply: m => { m.crewDiscount = .1; m.dealBonus += .1; } },
+  { id: 'planner',  name: 'Heist Planner',  icon: '🗺️', cost: 60,  desc: 'Finished heists collect and restart on their own, even while you’re away.', apply: m => { m.autoHeist = true; } },
+  { id: 'keys',     name: 'Garage Keys',    icon: '🔑', cost: 100, desc: 'Keep your cars and their tuning when you skip town.', apply: m => { m.keepCars = true; } },
+  { id: 'bigshot',  name: 'Big Shot',       icon: '🎯', cost: 200, desc: 'Heist payouts ×3.', apply: m => { m.heistPayMult *= 3; } },
+  { id: 'kingpin',  name: 'Kingpin Aura',   icon: '👑', cost: 400, desc: 'All income ×2.', apply: m => { m.incomeMult *= 2; } },
+  { id: 'trust',    name: 'Trust Fund',     icon: '💸', cost: 1000, desc: 'Start each run with 10 minutes of your best-ever income in cash.', apply: () => {} },
+  { id: 'icon',     name: 'Icon Status',    icon: '🌟', cost: 2500, desc: 'Each unspent ★ gives +4% income instead of +2%.', apply: m => { m.credPct = .04; } },
+];
+
+const RANKS = [[0, 'Fresh Off the Bus'], [1e3, 'Street Rat'], [1e5, 'Hustler'], [1e7, 'Crew Boss'], [1e9, 'Heist Mastermind'], [1e11, 'High Roller'], [1e13, 'Kingpin'], [1e16, 'Untouchable'], [1e20, 'Legend of Port Solara']];
+
+const CONTACTS = {
+  marisol: { name: 'Marisol', emoji: '🌴' }, dex: { name: 'Dex', emoji: '💻' }, sal: { name: 'Uncle Sal', emoji: '🍝' },
+  coco: { name: 'Coco', emoji: '🦩' }, rico: { name: 'Big Rico', emoji: '🐊' }, jade: { name: 'Jade', emoji: '🎧' },
+  unknown: { name: 'Unknown Number', emoji: '❓' },
+};
+const DEALS = [
+  { who: 'marisol', pct: .20, mult: 2.5, chance: .65, wait: 45, text: 'Boat full of “designer” sunglasses just docked. Front me {cost} and I’ll get you {ret} tonight. Probably.', win: 'Sold out in an hour 😎 Here’s your {ret}.', lose: 'Turns out they were just… regular sunglasses. Money’s gone 🫠' },
+  { who: 'dex', pct: .10, mult: 4, chance: .40, wait: 60, text: 'Got a crypto thing. Can’t explain it. Just trust me. {cost} in, {ret} out.', win: 'TO THE MOON 🚀 Sending {ret}.', lose: 'So the coin was named after a dog, and the dog… left. Sorry.' },
+  { who: 'sal', pct: .25, mult: 1.8, chance: .85, wait: 40, text: 'My restaurant needs some “investors,” capisce? Put in {cost}, I give you back {ret}. Family rate.', win: 'The meatballs, they print money. {ret} for you.', lose: 'Health inspector came by. Long story. The money’s gone.' },
+  { who: 'coco', pct: .15, mult: 2.2, chance: .60, wait: 30, text: 'Street race on the causeway tonight 🏁 Put {cost} on me and I’ll win you {ret}.', win: 'Smoked ’em 🔥 {ret} coming your way.', lose: 'A pelican hit my windshield. A PELICAN. We lost.' },
+  { who: 'rico', pct: .12, mult: 2, chance: .75, wait: 50, text: 'Gator farm needs a new fence. {cost} now, {ret} later. Don’t ask what happened to the old fence.', win: 'Fence is up, gators are happy 🐊 Here’s {ret}.', lose: 'The gators got out. Your money was in the truck. The gators have the truck.' },
+  { who: 'jade', pct: .18, mult: 2.3, chance: .62, wait: 35, text: 'Promoter owes me. Spot me {cost} for the VIP list and I’ll flip it into {ret} 🎧', win: 'Club was PACKED. {ret}, you’re welcome 💅', lose: 'Fire marshal shut it down at midnight. Brutal.' },
+];
+const FREEBIES = [
+  { who: 'unknown', secs: 180, text: 'wrong number?? anyway there’s a bag behind the taco shack on 5th. finders keepers' },
+  { who: 'sal', secs: 150, text: 'You did right by my nephew. Left a little something in your mailbox. Don’t make it weird.' },
+  { who: 'coco', secs: 120, text: 'Someone left a duffel bag in my back seat after the party. Not mine. Want it? 👀' },
+  { who: 'marisol', secs: 160, text: 'Tourist paid me cash to “make the alligator go away.” I didn’t do anything. Split it?' },
+];
+
+const NEWS = [
+  { at: 0, list: [
+    'Port Solara voted “Sunniest City With Questionable Morals” for the third year running.',
+    'Local man stuck in palm tree for six hours: “Worth it for the coconut.”',
+    'Tourist season begins. Pickpockets report record morale.',
+    'Alligator spotted in drive-thru line. Ordered nothing, left satisfied.',
+    'Weather: 94°F, 100% humidity, 0% chance anyone uses a turn signal.',
+    'Flamingo elected to city council. Platform: “more shrimp.”',
+    'Retiree wins jet ski race at age 91, refuses to say where she got the jet ski.' ] },
+  { at: 1e4, list: [
+    'Wave of gas station stickups baffles police. “They took all the beef jerky,” says clerk.',
+    'Mysterious new crew in town. Witnesses describe “really good outfits.”',
+    'Pawn shop owner swears the guitar was “definitely here a minute ago.”' ] },
+  { at: 1e7, list: [
+    'Armored truck company upgrades to “slightly more armored” trucks.',
+    'Jewelry store manager: “I turned around for ONE second.”',
+    'Getaway drivers now outnumber rideshare drivers, city survey finds.' ] },
+  { at: 1e10, list: [
+    'Downtown bank installs a second lock. Experts call it “bold.”',
+    'Yacht owners demand answers after party guest leaves with the yacht.',
+    'Port Solara PD announces new crime-fighting tactic: “asking nicely.”' ] },
+  { at: 1e13, list: [
+    'Casino confirms vault is now “mostly vibes.”',
+    'Mayor denies any knowledge of the 14 speedboats parked in his pool.',
+    'Museum replaces stolen painting with a printout. “Nobody can tell,” says curator.' ] },
+  { at: 1e16, list: [
+    'Federal agents arrive in Port Solara, immediately get sunburned, leave.',
+    'Main Street renamed after “a generous anonymous donor.” Everyone knows it’s you.',
+    'Economists baffled as city economy now consists mostly of one crew.' ] },
+  { at: 1e20, list: [
+    'Port Solara declares independence. New flag is a sunset wearing sunglasses.',
+    'Historians already arguing about your crew. Movie rights pending.' ] },
+];
+
+// Achievements: each one = +1% income
+const ACH = [];
+function A(id, name, icon, desc, test) { ACH.push({ id, name, icon, desc, test }); }
+[[1e3, 'Pocket Change'], [1e5, 'Walking-Around Money'], [1e6, 'Millionaire Vibes'], [1e8, 'Neon Rich'], [1e9, 'Billion-Dollar Tan'], [1e11, 'Yacht Shopping'], [1e12, 'Trillionaire Tourist'], [1e15, 'Quadrillion Coast'], [1e18, 'Owns the Sunset'], [1e21, 'Money Is Just a Number'], [1e24, 'Beyond Rich']]
+  .forEach(([n, name], i) => A('earn' + i, name, '💵', () => `Earn ${money(n)} all-time.`, () => state.allTimeEarned >= n));
+[[10, 'Side Hustle'], [1e3, 'Steady Income'], [1e5, 'Cash Machine'], [1e7, 'Money Printer'], [1e9, 'Economic Force'], [1e12, 'Too Big to Fail'], [1e15, 'Sunset Empire']]
+  .forEach(([n, name], i) => A('cps' + i, name, '📈', () => `Make ${money(n)} per second.`, () => cache.cpsNoBuff >= n));
+[[100, 'Tap Tap'], [1000, 'Finger Workout'], [1e4, 'Carpal Tunnel'], [5e4, 'Bionic Thumb']]
+  .forEach(([n, name], i) => A('tap' + i, name, '👆', () => `Tap ${fmt(n)} times.`, () => state.stats.allTaps >= n));
+[[10, 'Small Crew'], [50, 'Gang'], [100, 'Organization'], [250, 'Syndicate'], [500, 'Private Army'], [1000, 'Small Nation']]
+  .forEach(([n, name], i) => A('crew' + i, name, '👥', () => `Have ${n} crew members at once.`, () => totalCrew() >= n));
+A('roster', 'Full Roster', '📋', 'Hire at least one of every crew type.', () => CREW.every(c => (state.crew[c.id] || 0) > 0));
+[[1, 'First Score'], [10, 'Career Criminal'], [50, 'Professional'], [200, 'Heist Machine'], [1000, 'Folk Hero']]
+  .forEach(([n, name], i) => A('heist' + i, name, '💰', () => `Win ${fmt(n)} heist${n > 1 ? 's' : ''}.`, () => state.stats.heistWins >= n));
+A('bankjob', 'Bank Job', '🏦', 'Pull off the Downtown Bank Job.', () => (state.heistWins.bank || 0) > 0);
+A('house', 'The House Loses', '🎰', 'Crack the Casino Vault.', () => (state.heistWins.casino || 0) > 0);
+A('bigone', 'The Big One', '🌅', 'Pull off The Big One.', () => (state.heistWins.bigone || 0) > 0);
+A('busted', 'Bad Luck Club', '🚨', 'Get busted 10 times.', () => state.stats.heistFails >= 10);
+A('master', 'Perfectionist', '⭐', 'Reach 5 mastery stars on any heist.', () => HEISTS.some(h => heistMastery(h) >= 5));
+A('car1', 'First Ride', '🚗', 'Buy your first car.', () => carsOwned() >= 1);
+A('car5', 'Car Collector', '🔧', 'Own 5 different cars.', () => carsOwned() >= 5);
+A('carAll', 'Full Garage', '🏁', 'Own every car.', () => carsOwned() >= CARS.length);
+A('carMax', 'Fully Tuned', '⚙️', 'Tune any car to Lv 10.', () => CARS.some(c => (state.cars[c.id] || 0) >= CAR_MAX));
+A('carMaxAll', 'Showroom Floor', '🏆', 'Tune every car to Lv 10.', () => CARS.every(c => (state.cars[c.id] || 0) >= CAR_MAX));
+[[1, 'Finders Keepers'], [10, 'Lucky Streak'], [50, 'Charmed Life']]
+  .forEach(([n, name], i) => A('drop' + i, name, '💼', () => `Grab ${n} lucky drop${n > 1 ? 's' : ''}.`, () => state.stats.events >= n));
+A('deal1', 'Shady Investor', '📱', 'Win a phone deal.', () => state.stats.dealsWon >= 1);
+A('deal10', 'Deal Maker', '🤝', 'Win 10 phone deals.', () => state.stats.dealsWon >= 10);
+A('dealLose', 'Should’ve Known', '🫠', 'Lose 5 phone deals.', () => state.stats.dealsLost >= 5);
+[[1, 'Skip Town'], [3, 'New Face'], [10, 'Ghost'], [25, 'Myth']]
+  .forEach(([n, name], i) => A('pres' + i, name, '🚌', () => `Skip town ${n} time${n > 1 ? 's' : ''}.`, () => state.prestiges >= n));
+[[10, 'Gearing Up'], [50, 'Fully Loaded'], [100, 'Kitted Out']]
+  .forEach(([n, name], i) => A('ups' + i, name, '🛠️', () => `Own ${n} upgrades in one run.`, () => state.upgrades.length >= n));
+A('rush', 'Rush Hour', '⚡', 'Tap 100 times during Adrenaline Rushes.', () => state.stats.frenzyTaps >= 100);
+A('time1', 'Local', '☀️', 'Play for 1 hour.', () => state.stats.playTime >= 3600);
+A('time10', 'Resident', '🏠', 'Play for 10 hours.', () => state.stats.playTime >= 36000);
+A('perkAll', 'Living Legend', '👑', 'Own every Legend perk.', () => PERKS.every(p => state.perks.includes(p.id)));
+
+const byId = arr => Object.fromEntries(arr.map(x => [x.id, x]));
+const CREW_BY_ID = byId(CREW), HEIST_BY_ID = byId(HEISTS), CAR_BY_ID = byId(CARS), UP_BY_ID = byId(UPGRADES), PERK_BY_ID = byId(PERKS);
+
+// ---------- state ----------
+function defaultState() {
+  const t = now();
+  return {
+    v: SAVE_VERSION, cash: 0, runEarned: 0, allTimeEarned: 0, taps: 0,
+    crew: {}, upgrades: [], cars: {}, heists: {}, heistWins: {},
+    cred: 0, credTotal: 0, perks: [], prestiges: 0, achievements: [],
+    buffs: [], luckyHeist: false,
+    stats: { bestCps: 0, allTaps: 0, heistWins: 0, heistFails: 0, bestHeist: 0, events: 0, dealsWon: 0, dealsLost: 0, dealsTaken: 0, playTime: 0, frenzyTaps: 0, crewHired: 0, upgradesBought: 0, bizBought: 0, bizCycles: 0, casinoWins: 0, casinoLosses: 0, casinoNet: 0, casinoLoot: 0, jackpots: 0, blackjacks: 0, districts: 0, bribes: 0, raids: 0, raidsEscaped: 0, maxStars: 0, missionsDone: 0, dailyClaims: 0, heistEarned: 0 },
+    msgs: [], deal: null, activeDeals: [], unread: 0, nextEventAt: 0, nextDealAt: 0,
+    settings: { sound: true, vibrate: true, particles: true, sci: false },
+    biz: {}, bizRun: {}, managers: [], districts: {}, takeover: null, heat: 0, layLowUntil: 0, raid: null,
+    daily: { last: '', streak: 0 }, missions: [], missionSwapAt: 0, betPct: 0.05, casino: { tries: 3, at: t },
+    buyAmt: 1, created: t, runStart: t, lastSeen: t, seenIntro: false, hints: {},
+  };
+}
+let state = defaultState();
+let mods = freshMods();
+const cache = { base: 0, gm: 1, cps: 0, cpsNoBuff: 0, tap: 1, bizRate: 0, bizRateNoBuff: 0 };
+const ownedUps = new Set();
+let lastSave = 0;
+
+function freshMods() {
+  return { crewTier: {}, tapMult: 1, tapCps: 0, globalPct: 0, heistPay: 0, heistPayMult: 1, heistSpeed: 0, heistSuccess: 0,
+    eventFreq: 0, eventDur: 0, eventPower: 1, crewDiscount: 0, offlineRate: .5, offlineCap: 8 * 3600, incomeMult: 1,
+    dealBonus: 0, autoHeist: false, keepCars: false, carTap: 0, carIncome: 0, credPct: .02, bizMult: 1, heatDecay: 0 };
+}
+
+function mergeState(s) {
+  const d = defaultState();
+  if (!s || typeof s !== 'object') return d;
+  const out = Object.assign(d, s);
+  out.stats = Object.assign(defaultState().stats, s.stats || {});
+  out.settings = Object.assign(defaultState().settings, s.settings || {});
+  out.hints = Object.assign({}, s.hints || {});
+  out.casino = Object.assign({ tries: 3, at: now() }, s.casino || {}); if (!(out.casino.tries >= 0 && out.casino.tries <= 3)) out.casino.tries = 3; if (!(out.casino.at <= now())) out.casino.at = now();
+  out.daily = Object.assign({ last: '', streak: 0 }, s.daily || {});
+  ['crew', 'cars', 'heists', 'heistWins', 'biz', 'bizRun', 'districts'].forEach(k => { if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {}; });
+  ['upgrades', 'perks', 'achievements', 'buffs', 'msgs', 'activeDeals', 'managers', 'missions'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  ['cash', 'runEarned', 'allTimeEarned', 'cred', 'credTotal', 'taps', 'prestiges', 'heat', 'layLowUntil', 'missionSwapAt'].forEach(k => { if (typeof out[k] !== 'number' || !isFinite(out[k])) out[k] = 0; });
+  if (![1, 10, 100, 'max'].includes(out.buyAmt)) out.buyAmt = 1;
+  if (![0.01, 0.05, 0.1, 0.25, 0.5].includes(out.betPct)) out.betPct = 0.05;
+  out.heat = Math.max(0, Math.min(100, out.heat)); out.raid = null;
+  if (out.takeover && (typeof out.takeover.end !== 'number' || !DISTRICTS.some(d => d.id === out.takeover.id))) out.takeover = null;
+  out.v = SAVE_VERSION;
+  return out;
+}
+function save() {
+  state.lastSeen = now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  lastSave = now();
+}
+function sanitizeTimes() {
+  const t = now();
+  state.buffs = state.buffs.filter(b => b && b.end > t).map(b => Object.assign(b, { end: Math.min(b.end, t + 600000) }));
+  for (const id of Object.keys(state.heists)) {
+    const r = state.heists[id], h = HEIST_BY_ID[id];
+    if (!h || !r || typeof r.end !== 'number') { delete state.heists[id]; continue; }
+    const dur = heistDuration(h) * 1000;
+    if (r.end > t + dur) state.heists[id] = { start: t, end: t + dur, dur };
+  }
+  if (state.lastSeen > t) state.lastSeen = t;
+  state.activeDeals.forEach(a => { if (a.resolveAt > t + 120000) a.resolveAt = t + 60000; });
+  if (state.deal && state.deal.expires > t + 120000) state.deal.expires = t + 90000;
+  if (state.takeover && state.takeover.end > t + 3600000) state.takeover.end = t + 60000;
+  if (state.layLowUntil > t + 120000) state.layLowUntil = t + 120000;
+  if (state.missionSwapAt > t + 180000) state.missionSwapAt = t;
+  state.missions.forEach(m => { if (m && m.readyAt > t + 240000) m.readyAt = t + 240000; });
+  for (const id of Object.keys(state.bizRun)) if (!(state.bizRun[id] <= t)) state.bizRun[id] = t;
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // keep a copy of the old save before an update touches it
+      if ((parsed.v || 1) < SAVE_VERSION && !localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, raw);
+      state = mergeState(parsed);
+    }
+  }
+  catch (e) { console.warn('Could not load save', e); }
+}
+
+// ---------- core math ----------
+function recomputeMods() {
+  const m = freshMods();
+  ownedUps.clear();
+  state.upgrades.forEach(id => { const u = UP_BY_ID[id]; if (u) { u.apply(m); ownedUps.add(id); } });
+  state.perks.forEach(id => { const p = PERK_BY_ID[id]; if (p) p.apply(m); });
+  CARS.forEach(c => {
+    const lv = state.cars[c.id] || 0; if (!lv) return;
+    const v = c.amt * lv;
+    if (c.eff === 'tap') m.carTap += v;
+    else if (c.eff === 'speed') m.heistSpeed += v;
+    else if (c.eff === 'pay') m.heistPay += v;
+    else if (c.eff === 'success') m.heistSuccess += v;
+    else if (c.eff === 'income') m.carIncome += v;
+    else if (c.eff === 'luck') m.eventFreq += v;
+  });
+  DISTRICTS.forEach(d => {
+    if (!state.districts[d.id]) return;
+    const v = d.amt;
+    if (d.eff === 'tap') m.carTap += v; else if (d.eff === 'heistPay') m.heistPay += v; else if (d.eff === 'biz') m.bizMult *= 1 + v;
+    else if (d.eff === 'decay') m.heatDecay += v; else if (d.eff === 'income') m.globalPct += v; else if (d.eff === 'luck') m.eventFreq += v;
+    else if (d.eff === 'speed') m.heistSpeed += v; else if (d.eff === 'empire') { m.heistPay += v; m.bizMult *= 1 + v; }
+  });
+  mods = m;
+  refreshCache();
+}
+function buffMult(kind) { const t = now(); let m = 1; for (const b of state.buffs) if (b.kind === kind && b.end > t) m *= b.mult; return m; }
+function hasBuff(id) { const t = now(); return state.buffs.some(b => b.id === id && b.end > t); }
+function globalMult() {
+  return (1 + mods.globalPct) * (1 + 0.01 * state.achievements.length) * (1 + mods.credPct * state.cred) * (1 + mods.carIncome) * mods.incomeMult;
+}
+const crewUnitCps = c => c.cps * Math.pow(2, mods.crewTier[c.id] || 0);
+function refreshCache() {
+  let base = 0;
+  for (const c of CREW) base += crewUnitCps(c) * (state.crew[c.id] || 0);
+  cache.base = base;
+  cache.gm = globalMult();
+  cache.cpsNoBuff = base * cache.gm;
+  cache.cps = cache.cpsNoBuff * buffMult('income');
+  cache.tap = (mods.tapMult * (1 + mods.carTap) + cache.cps * mods.tapCps) * buffMult('tap');
+  let br = 0;
+  for (const b of BIZ) if (state.managers.includes(b.id) && state.biz[b.id] > 0) br += bizPayoutNoBuff(b) / bizCycle(b);
+  cache.bizRateNoBuff = br; cache.bizRate = br * buffMult('income');
+}
+function earn(v) { if (!(v > 0) || !isFinite(v)) return; state.cash += v; state.runEarned += v; state.allTimeEarned += v; }
+const totalCrew = () => CREW.reduce((s, c) => s + (state.crew[c.id] || 0), 0);
+const carsOwned = () => CARS.filter(c => (state.cars[c.id] || 0) > 0).length;
+
+function crewCost(c, owned, n) {
+  return c.base * (1 - mods.crewDiscount) * Math.pow(CREW_GROWTH, owned) * (Math.pow(CREW_GROWTH, n) - 1) / (CREW_GROWTH - 1);
+}
+function maxAffordable(c) {
+  const owned = state.crew[c.id] || 0;
+  const first = c.base * (1 - mods.crewDiscount) * Math.pow(CREW_GROWTH, owned);
+  if (state.cash < first) return 0;
+  let n = Math.floor(Math.log(state.cash * (CREW_GROWTH - 1) / first + 1) / Math.log(CREW_GROWTH));
+  while (n > 1 && crewCost(c, owned, n) > state.cash) n--;
+  return Math.max(0, n);
+}
+function crewVisible(i) {
+  const c = CREW[i];
+  return i === 0 || (state.crew[c.id] || 0) > 0 || (state.crew[CREW[i - 1].id] || 0) > 0 || state.runEarned >= c.base * 0.5;
+}
+const carCost = c => c.base * Math.pow(CAR_GROWTH, state.cars[c.id] || 0);
+
+// heists
+const heistUnlocked = h => Object.entries(h.req).every(([id, n]) => (state.crew[id] || 0) >= n);
+const heistDuration = h => h.time / (1 + mods.heistSpeed);
+const heistMastery = h => { const w = state.heistWins[h.id] || 0; return MASTERY.filter(x => w >= x).length; };
+const heistPayout = h => (h.base + cache.cpsNoBuff * h.pay) * (1 + mods.heistPay) * mods.heistPayMult * Math.pow(1.25, heistMastery(h)) * (1 + 0.08 * stars()) * (layingLow() ? 0.5 : 1);
+function heistChance(h) {
+  if (state.luckyHeist) return 1;
+  let over = 0;
+  for (const [id, n] of Object.entries(h.req)) over += Math.max(0, (state.crew[id] || 0) - n);
+  return Math.max(0.05, Math.min(0.99, h.chance + mods.heistSuccess + Math.min(0.1, over * 0.002) - 0.02 * stars()));
+}
+const heistReady = id => { const r = state.heists[id]; return !!r && now() >= r.end; };
+
+// prestige
+const credFor = total => Math.floor(Math.cbrt(Math.max(0, total) / CRED_DIV));
+const credGain = () => Math.max(0, credFor(state.allTimeEarned) - state.credTotal);
+const rankName = () => { let r = RANKS[0][1]; for (const [n, name] of RANKS) if (state.runEarned >= n) r = name; return r; };
+
+// ---------- actions ----------
+function tapEarn() {
+  const p = cache.tap; earn(p);
+  state.taps++; state.stats.allTaps++;
+  if (hasBuff('rush')) state.stats.frenzyTaps++;
+  return p;
+}
+
+function buyCrew(id, btn) {
+  const c = CREW_BY_ID[id]; const owned = state.crew[id] || 0;
+  const n = state.buyAmt === 'max' ? maxAffordable(c) : state.buyAmt;
+  const cost = n > 0 ? crewCost(c, owned, n) : Infinity;
+  if (n < 1 || cost > state.cash) { nope(btn); return; }
+  state.cash -= cost;
+  state.crew[id] = owned + n; state.stats.crewHired += n;
+  refreshCache(); sfx('buy'); buzz(8);
+  const el = crewEls[id] && crewEls[id].el; if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  checkUnlockHints();
+  updateUI();
+}
+function buyUpgrade(id) {
+  const u = UP_BY_ID[id];
+  if (!u || ownedUps.has(id) || state.cash < u.cost || !u.unlock()) return false;
+  state.cash -= u.cost; state.upgrades.push(id); state.stats.upgradesBought++;
+  recomputeMods(); sfx('buy'); buzz(10);
+  if (u.project) { splash('BUILT!', u.name); sfx('win'); }
+  return true;
+}
+function buyAllUps() {
+  let n = 0;
+  for (const u of availableUps()) { if (state.cash >= u.cost) { state.cash -= u.cost; state.upgrades.push(u.id); ownedUps.add(u.id); n++; } }
+  if (n) { state.stats.upgradesBought += n; recomputeMods(); sfx('buy'); toast(`⚡ Bought ${n} upgrade${n > 1 ? 's' : ''}`); updateUI(); }
+}
+const availableUps = () => UPGRADES.filter(u => !ownedUps.has(u.id) && u.unlock()).sort((a, b) => a.cost - b.cost);
+
+function buyCar(id, btn) {
+  const c = CAR_BY_ID[id]; const lv = state.cars[id] || 0;
+  if (lv >= CAR_MAX) return;
+  const cost = carCost(c);
+  if (state.cash < cost) { nope(btn); return; }
+  state.cash -= cost; state.cars[id] = lv + 1;
+  recomputeMods(); sfx(lv ? 'buy' : 'win'); buzz(15);
+  if (!lv) splash(c.icon, `${c.name} is yours`);
+  const el = carEls[id] && carEls[id].el; if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  updateUI();
+}
+function buyPerk(id) {
+  const p = PERK_BY_ID[id];
+  if (!p || state.perks.includes(id) || state.cred < p.cost) return;
+  state.cred -= p.cost; state.perks.push(id);
+  recomputeMods(); sfx('ach'); buzz(20);
+  closeSheet(); toast(`${p.icon} <b>${esc(p.name)}</b> unlocked forever`, 'gold');
+  updateUI(); save();
+}
+
+function startHeist(id, quiet) {
+  const h = HEIST_BY_ID[id];
+  if (!h || state.heists[id] || !heistUnlocked(h)) return;
+  const dur = heistDuration(h) * 1000, t = now();
+  state.heists[id] = { start: t, end: t + dur, dur };
+  if (!quiet) sfx('start');
+}
+function collectHeist(id, quiet) {
+  const h = HEIST_BY_ID[id];
+  if (!heistReady(id)) return null;
+  const lucky = state.luckyHeist;
+  const win = Math.random() < heistChance(h);
+  if (lucky) state.luckyHeist = false;
+  delete state.heists[id];
+  let pay = 0;
+  if (win) {
+    pay = heistPayout(h); earn(pay); state.stats.heistEarned += pay;
+    state.heistWins[id] = (state.heistWins[id] || 0) + 1;
+    state.stats.heistWins++; state.stats.bestHeist = Math.max(state.stats.bestHeist, pay);
+  } else state.stats.heistFails++;
+  addHeat((1 + 0.5 * HEISTS.indexOf(h)) * (win ? 1 : 2.5));
+  if (!quiet) heistFeedback(id, win, pay);
+  if (win && state.stats.heistWins === 1) splash('SCORE!', 'Your first heist');
+  startHeist(id, true);
+  return { win, pay };
+}
+function heistAction(id) {
+  if (heistReady(id)) collectHeist(id, false);
+  else if (!state.heists[id]) startHeist(id, false);
+  updateUI();
+}
+function collectAll() {
+  let won = 0, lost = 0, total = 0;
+  HEISTS.forEach(h => { if (heistReady(h.id)) { const r = collectHeist(h.id, true); if (r.win) { won++; total += r.pay; } else lost++; } });
+  if (!won && !lost) return;
+  sfx(won ? 'win' : 'fail'); buzz(30);
+  toast(`💰 ${won} score${won !== 1 ? 's' : ''}: <b>+${money(total)}</b>${lost ? ` · 🚨 ${lost} busted` : ''}`, won ? 'gold' : 'bad');
+  if (won) floatText(innerWidth / 2, innerHeight * 0.45, '+' + money(total), 'gold');
+  updateUI();
+}
+function heistFeedback(id, win, pay) {
+  const E = heistEls[id];
+  let x = innerWidth / 2, y = innerHeight / 2;
+  if (E && E.el.offsetParent) { const r = E.el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; flash(E.el, win ? 'flash-win' : 'flash-fail'); }
+  if (win) { floatText(x, y, '+' + money(pay), 'gold'); sfx('win'); buzz(30); }
+  else { floatText(x, y, 'BUSTED 🚨', 'bad'); sfx('fail'); buzz([40, 40, 40]); toast(`🚨 Busted on the <b>${esc(HEIST_BY_ID[id].name)}</b>. The crew scattered.`, 'bad'); }
+}
+
+// ---------- lucky drops ----------
+let drop = null;
+function scheduleEvent(minS = 60, maxS = 150) { state.nextEventAt = now() + rand(minS, maxS) * 1000 / (1 + mods.eventFreq); }
+function spawnDrop() {
+  const el = document.createElement('button');
+  el.className = 'drop'; el.textContent = '💼'; el.setAttribute('aria-label', 'Lucky drop');
+  const app = $('#app').getBoundingClientRect();
+  el.style.left = (app.left + rand(16, app.width - 88)) + 'px';
+  el.style.top = rand(140, Math.max(160, innerHeight - 210)) + 'px';
+  el.addEventListener('pointerdown', e => { e.preventDefault(); claimDrop(e.clientX, e.clientY); });
+  document.body.appendChild(el);
+  drop = { el, expires: now() + 13000 * (1 + mods.eventDur) };
+  if (!state.hints.drop) { state.hints.drop = 1; toast('👀 Something dropped! <b>Tap the briefcase</b> before it’s gone.'); }
+}
+function removeDrop() { if (drop) { drop.el.remove(); drop = null; } scheduleEvent(); }
+function claimDrop(x, y) {
+  if (!drop) return;
+  const [title, detail] = runDrop();
+  state.stats.events++;
+  floatText(x, y, detail.length < 18 ? detail : title, 'gold');
+  bills(x, y, 8);
+  toast(`<b>${title}</b> ${detail}`, 'gold');
+  sfx('drop'); buzz(25);
+  removeDrop(); refreshCache(); updateUI();
+}
+function addBuff(id, kind, mult, secs, name, icon) {
+  const t = now(); const ex = state.buffs.find(b => b.id === id && b.end > t);
+  if (ex) ex.end += secs * 1000;
+  else state.buffs.push({ id, kind, mult, end: t + secs * 1000, name, icon });
+  refreshCache();
+}
+function runDrop() {
+  const anyRunning = Object.keys(state.heists).length > 0;
+  const pool = [['bag', 45], ['frenzy', 25], ['rush', 15], ['tip', anyRunning ? 15 : 0]];
+  let r = Math.random() * pool.reduce((s, p) => s + p[1], 0), type = 'bag';
+  for (const [k, w] of pool) { if ((r -= w) < 0) { type = k; break; } }
+  const P = mods.eventPower;
+  if (type === 'frenzy') { addBuff('frenzy', 'income', 7, 60 * P, 'Heat Wave', '🔥'); return ['🔥 Heat Wave!', `Income ×7 for ${Math.round(60 * P)}s`]; }
+  if (type === 'rush') { addBuff('rush', 'tap', 50, 12 * P, 'Adrenaline Rush', '⚡'); return ['⚡ Adrenaline Rush!', `Taps ×50 for ${Math.round(12 * P)}s. Tap fast!`]; }
+  if (type === 'tip') {
+    const t = now(); for (const id in state.heists) state.heists[id].end = Math.min(state.heists[id].end, t);
+    state.luckyHeist = true;
+    return ['📞 Hot Tip!', 'Running heists are done, and your next one can’t fail.'];
+  }
+  const gain = Math.max(cache.cpsNoBuff * 60, Math.min(state.cash * 0.15, cache.cpsNoBuff * 900)) + 25 * mods.tapMult;
+  earn(gain);
+  return ['💰 Dropped Duffel Bag!', '+' + money(gain)];
+}
+
+// ---------- phone deals ----------
+function pushMsg(m) { state.msgs.push(Object.assign({ t: now() }, m)); if (state.msgs.length > 40) state.msgs.splice(0, state.msgs.length - 40); }
+function dealTick(t) {
+  const d = state.deal;
+  if (d && t > d.expires) {
+    pushMsg({ who: d.who, text: d.kind === 'deal' ? 'nvm. found someone else 🙄' : 'too slow, someone else grabbed it 🤷' });
+    state.deal = null; if (sheetMode === 'phone') renderPhone();
+  }
+  for (const a of state.activeDeals.slice()) if (t >= a.resolveAt) resolveDeal(a);
+  if (!state.deal && state.runEarned >= 1000) {
+    if (!state.nextDealAt) state.nextDealAt = t + rand(40, 90) * 1000;
+    else if (t >= state.nextDealAt) offerDeal();
+  }
+}
+function offerDeal() {
+  const t = now();
+  state.nextDealAt = t + rand(150, 300) * 1000;
+  let d;
+  if (Math.random() < 0.2 || state.cash < 200) {
+    const f = pick(FREEBIES);
+    d = { kind: 'free', who: f.who, secs: f.secs, expires: t + 90000 };
+    pushMsg({ who: f.who, text: f.text });
+  } else {
+    const tpl = pick(DEALS);
+    const cost = Math.max(100, Math.floor(state.cash * tpl.pct)), ret = cost * tpl.mult;
+    d = { kind: 'deal', who: tpl.who, cost, ret, chance: tpl.chance, wait: tpl.wait, win: tpl.win, lose: tpl.lose, expires: t + 90000 };
+    pushMsg({ who: tpl.who, text: fill(tpl.text, { cost: money(cost), ret: money(ret) }) });
+  }
+  state.deal = d; state.unread++;
+  sfx('msg'); buzz([15, 60, 15]);
+  const b = $('#btnPhone'); b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring');
+  const c = CONTACTS[d.who];
+  if (sheetMode === 'phone') renderPhone();
+  else toast(`📱 New text from <b>${c.emoji} ${esc(c.name)}</b>. Tap to read.`, '', openPhone);
+}
+function acceptDeal() {
+  const d = state.deal; if (!d || d.kind !== 'deal') return;
+  if (state.cash < d.cost) { toast('You don’t have enough cash for that one.', 'bad'); return; }
+  state.cash -= d.cost;
+  state.activeDeals.push({ who: d.who, cost: d.cost, ret: d.ret, chance: Math.min(.95, d.chance + mods.dealBonus), resolveAt: now() + d.wait * 1000, win: d.win, lose: d.lose });
+  pushMsg({ me: true, text: pick(['I’m in. Don’t make me regret this.', 'Sending it 💸', 'Fine. But you owe me.', 'Let’s do it.']) });
+  state.deal = null; state.stats.dealsTaken++; sfx('buy');
+  renderPhone();
+}
+function declineDeal() {
+  if (!state.deal) return;
+  pushMsg({ me: true, text: pick(['Pass.', 'Not today.', 'Hard no 🙅', 'I’ll sit this one out.']) });
+  state.deal = null; renderPhone();
+}
+function claimFreebie() {
+  const d = state.deal; if (!d || d.kind !== 'free') return;
+  const amt = Math.max(100, cache.cpsNoBuff * d.secs);
+  earn(amt);
+  pushMsg({ me: true, text: 'On my way 🏃' });
+  pushMsg({ sys: true, text: `You found ${money(amt)}!` });
+  state.deal = null; sfx('drop'); buzz(20);
+  renderPhone();
+}
+function resolveDeal(a) {
+  state.activeDeals.splice(state.activeDeals.indexOf(a), 1);
+  const c = CONTACTS[a.who];
+  if (Math.random() < a.chance) {
+    state.cash += a.cost; earn(a.ret - a.cost); state.stats.dealsWon++;
+    pushMsg({ who: a.who, text: fill(a.win, { ret: money(a.ret) }) });
+    toast(`📱 ${c.emoji} ${esc(c.name)} came through: <b>+${money(a.ret)}</b>`, 'gold', openPhone); sfx('win');
+  } else {
+    state.stats.dealsLost++;
+    pushMsg({ who: a.who, text: a.lose });
+    toast(`📱 ${c.emoji} ${esc(c.name)}: the deal went bad. −${money(a.cost)}`, 'bad', openPhone); sfx('fail');
+  }
+  if (sheetMode === 'phone') renderPhone(); else state.unread++;
+}
+
+// ---------- prestige ----------
+function confirmSkip() {
+  const g = credGain(); if (g < 1) return;
+  const newCred = state.cred + g;
+  openSheet(`<div class="bigicon">🚌</div><h2 class="center">Skip town?</h2>
+    <p class="center">Lay low, change your look, roll back into Port Solara stronger.</p>
+    <div class="statline"><span>Street Cred gained</span><b>+${fmt(g)} ★</b></div>
+    <div class="statline"><span>Income bonus after</span><b>+${pctS(newCred * mods.credPct)}</b></div>
+    <p class="muted"><b>You lose:</b> cash, crew, upgrades, ${mods.keepCars ? '' : 'cars, '}running heists, businesses, managers, turf and heat.<br><b>You keep:</b> Cred, perks, achievements, heist mastery, stats${mods.keepCars ? ', cars' : ''}.</p>
+    <button class="btn gold" data-act="doSkip">Skip town for +${fmt(g)} ★</button>
+    <button class="btn" data-act="close">Not yet</button>`, 'skip');
+}
+function skipTown() {
+  const g = credGain(); if (g < 1) return;
+  state.cred += g; state.credTotal += g; state.prestiges++;
+  const keptCars = mods.keepCars ? state.cars : {};
+  Object.assign(state, { cash: 0, runEarned: 0, taps: 0, crew: {}, upgrades: [], cars: keptCars, heists: {}, buffs: [], luckyHeist: false, deal: null, activeDeals: [], runStart: now(),
+    biz: {}, bizRun: {}, managers: [], districts: {}, takeover: null, heat: 0, layLowUntil: 0, raid: null, missions: [] });
+  if (state.perks.includes('contacts')) state.crew = { lookout: 10, pickpocket: 10, driver: 3 };
+  if (state.perks.includes('trust')) state.cash = state.stats.bestCps * 600;
+  if (drop) { drop.el.remove(); drop = null; }
+  scheduleEvent(30, 60);
+  recomputeMods(); upsKey = ''; ensureMissions();
+  setTab('street');
+  splash('NEW DAWN', `+${fmt(g)} ★ Street Cred`);
+  sfx('prestige'); buzz([30, 60, 30, 60, 80]);
+  if (state.perks.length < PERKS.length) setTimeout(() => toast('⭐ Spend your Cred on perks in the <b>Legend</b> tab.', 'gold', () => setTab('legend')), 1800);
+  save(); updateUI();
+}
+
+// ---------- offline ----------
+function handleOffline(secs) {
+  const capped = Math.min(secs, mods.offlineCap);
+  const gain = cache.cpsNoBuff * capped * mods.offlineRate;
+  earn(gain);
+  let heistGain = 0, heistRuns = 0;
+  const t = now();
+  if (mods.autoHeist) {
+    for (const id of Object.keys(state.heists)) {
+      const r = state.heists[id], h = HEIST_BY_ID[id];
+      if (!h || t < r.end) continue;
+      const dur = heistDuration(h) * 1000;
+      const runs = 1 + Math.floor(Math.min(t - r.end, mods.offlineCap * 1000) / dur);
+      const wins = Math.round(runs * heistChance(h));
+      const p = heistPayout(h) * wins * mods.offlineRate;
+      earn(p); heistGain += p; heistRuns += runs; state.stats.heistEarned += p;
+      state.heistWins[id] = (state.heistWins[id] || 0) + wins;
+      state.stats.heistWins += wins; state.stats.heistFails += runs - wins;
+      state.heists[id] = { start: t, end: t + dur, dur };
+    }
+    state.luckyHeist = false;
+  }
+  const bizGain = cache.bizRateNoBuff * capped * mods.offlineRate;
+  earn(bizGain);
+  for (const b of BIZ) {
+    if (state.managers.includes(b.id)) state.bizRun[b.id] = t;
+    else if (state.bizRun[b.id] && t - state.bizRun[b.id] >= bizCycle(b) * 1000) { earn(bizPayoutNoBuff(b)); delete state.bizRun[b.id]; }
+  }
+  state.heat = Math.max(0, state.heat - heatDecay() * secs);
+  if (secs >= 60 && (gain > 0 || heistGain > 0 || bizGain > 0)) showWelcome(secs, gain, heistGain, heistRuns, bizGain);
+}
+function showWelcome(secs, gain, heistGain, heistRuns, bizGain = 0) {
+  const ready = HEISTS.filter(h => heistReady(h.id)).length;
+  const html = `<div class="bigicon">🌴</div><h2 class="center">Welcome back</h2>
+    <p class="center">You were gone <b>${fmtTime(secs)}</b>. The crew kept hustling.</p>
+    <div class="statline"><span>Crew earnings (${Math.round(mods.offlineRate * 100)}% rate)</span><b>+${money(gain)}</b></div>
+    ${bizGain ? `<div class="statline"><span>Managed businesses</span><b>+${money(bizGain)}</b></div>` : ''}
+    ${heistRuns ? `<div class="statline"><span>Auto-heists (${fmt(heistRuns)} runs)</span><b>+${money(heistGain)}</b></div>` : ''}
+    ${secs > mods.offlineCap ? `<p class="muted center">Offline earnings cap out at ${fmtTime(mods.offlineCap)}.</p>` : ''}
+    ${ready ? `<p class="center">💰 <b>${ready} heist${ready > 1 ? 's are' : ' is'}</b> ready to collect.</p>` : ''}
+    <button class="btn gold" data-act="off2" data-v="${gain + heistGain + bizGain}">Collect double (ad spot)</button><button class="btn pri" data-act="close">Let’s go 😎</button>`;
+  if (sheetOpen()) toast(`🌴 While you were away: <b>+${money(gain + heistGain + bizGain)}</b>`, 'gold');
+  else openSheet(html, 'welcome');
+}
+
+// ---------- achievements & hints ----------
+let lastAch = 0;
+function checkAchievements() {
+  const got = new Set(state.achievements); const fresh = [];
+  for (const a of ACH) if (!got.has(a.id) && a.test()) { state.achievements.push(a.id); fresh.push(a); }
+  if (!fresh.length) return;
+  refreshCache(); sfx('ach');
+  if (fresh.length > 2) toast(`🏆 <b>${fresh.length} achievements</b> unlocked! <span class="muted">(+${fresh.length}% income)</span>`, 'gold', () => openMenu('ach'));
+  else fresh.forEach(a => toast(`🏆 <b>${esc(a.name)}</b>: ${esc(descOf(a))} <span class="muted">+1% income</span>`, 'gold', () => openMenu('ach')));
+}
+const descOf = a => typeof a.desc === 'function' ? a.desc() : a.desc;
+function checkUnlockHints() {
+  HEISTS.forEach(h => {
+    if (heistUnlocked(h) && !state.hints['h_' + h.id]) {
+      state.hints['h_' + h.id] = 1;
+      toast(`🔓 New heist: <b>${h.icon} ${esc(h.name)}</b>`, 'gold', () => setTab('heists'));
+      nudgeTab('heists');
+    }
+  });
+}
+function nudgeTab(t) { const b = $(`.tab[data-tab="${t}"]`); if (b && currentTab !== t) b.classList.add('nudge'); }
+
+// =============================================================
+//   v1.1: BUSINESSES · TURF · WANTED LEVEL · DAILY & CONTRACTS · CASINO
+// =============================================================
+const BIZ = [
+  { id: 'taco',   name: 'Taco Stand',       icon: '🌮', base: 4,      rev: 1,      time: 1,     r: 1.07, mgr: 1000,   boss: 'Abuela Rosa' },
+  { id: 'shack',  name: 'Souvenir Shack',   icon: '🐚', base: 60,     rev: 60,     time: 3,     r: 1.15, mgr: 1.5e4,  boss: 'Kenny Two-Shells' },
+  { id: 'wash',   name: 'Car Wash',         icon: '🧽', base: 720,    rev: 540,    time: 6,     r: 1.14, mgr: 1e5,    boss: 'Bubbles' },
+  { id: 'tattoo', name: 'Tattoo Parlor',    icon: '🖋️', base: 8640,   rev: 4320,   time: 12,    r: 1.13, mgr: 5e5,    boss: 'Inky Pete' },
+  { id: 'bar',    name: 'Beach Bar',        icon: '🍹', base: 103680, rev: 51840,  time: 24,    r: 1.12, mgr: 1.2e6,  boss: 'DJ Flamingo' },
+  { id: 'club',   name: 'Nightclub',        icon: '🪩', base: 1.24e6, rev: 6.22e5, time: 96,    r: 1.11, mgr: 1e7,    boss: 'Vince Velvet' },
+  { id: 'rental', name: 'Jet Ski Rentals',  icon: '🏄', base: 1.49e7, rev: 7.46e6, time: 384,   r: 1.10, mgr: 1.11e8, boss: 'Captain Sal' },
+  { id: 'dealer', name: 'Car Dealership',   icon: '🏬', base: 1.79e8, rev: 8.96e7, time: 1536,  r: 1.09, mgr: 5.55e8, boss: 'Smooth Eddie' },
+  { id: 'hotel',  name: 'Beachfront Hotel', icon: '🏨', base: 2.15e9, rev: 1.07e9, time: 6144,  r: 1.08, mgr: 1e10,   boss: 'Madame Coral' },
+  { id: 'port',   name: 'Shipping Port',    icon: '🚢', base: 2.58e10, rev: 2.97e10, time: 36864, r: 1.07, mgr: 1e11, boss: 'The Admiral' },
+];
+const BIZ_BY_ID = byId(BIZ);
+const BIZ_MILESTONES = [25, 50, 100, 200, 300, 400];
+const BIZ_SCALE = 0.15;
+const bizR = b => b.r + 0.02;
+
+const DISTRICTS = [
+  { id: 'boardwalk', name: 'The Boardwalk', icon: '🎡', cost: 2.5e4,  crew: 25,   time: 60,   eff: 'tap',      amt: 1,   pts: '125,250 255,240 240,320 115,345', lx: 185, ly: 292 },
+  { id: 'palmetto',  name: 'Palmetto Row',  icon: '🌴', cost: 5e5,    crew: 50,   time: 120,  eff: 'heistPay', amt: .25, pts: '0,265 125,250 115,345 0,360', lx: 58, ly: 308 },
+  { id: 'neon',      name: 'Neon Strip',    icon: '💡', cost: 1e7,    crew: 100,  time: 180,  eff: 'biz',      amt: .5,  pts: '0,140 135,125 125,250 0,265', lx: 64, ly: 196 },
+  { id: 'harbor',    name: 'Old Harbor',    icon: '⚓', cost: 2.5e8,  crew: 150,  time: 300,  eff: 'decay',    amt: .5,  pts: '280,0 345,0 330,70 300,120 265,110', lx: 303, ly: 52 },
+  { id: 'coral',     name: 'Coral Heights', icon: '🏡', cost: 7.5e9,  crew: 250,  time: 420,  eff: 'income',   amt: .25, pts: '150,0 280,0 265,110 135,125', lx: 206, ly: 58 },
+  { id: 'glades',    name: 'The Glades',    icon: '🐊', cost: 2e11,   crew: 350,  time: 600,  eff: 'luck',     amt: .25, pts: '0,0 150,0 135,125 0,140', lx: 68, ly: 66 },
+  { id: 'marina',    name: 'Sunset Marina', icon: '⛵', cost: 6e12,   crew: 500,  time: 900,  eff: 'speed',    amt: .2,  pts: '265,110 300,120 285,190 270,245 255,240', lx: 276, ly: 178 },
+  { id: 'downtown',  name: 'Downtown',      icon: '🏙️', cost: 2e14,   crew: 700,  time: 1200, eff: 'income',   amt: .5,  pts: '135,125 265,110 255,240 125,250', lx: 194, ly: 184 },
+  { id: 'key',       name: 'Starfish Key',  icon: '🦀', cost: 8e15,   crew: 1000, time: 1800, eff: 'empire',   amt: 1,   pts: '268,372 298,352 332,362 344,394 312,416 278,406', lx: 306, ly: 388 },
+];
+const DIST_BY_ID = byId(DISTRICTS);
+const DIST_TEXT = {
+  tap: v => `Taps +${pctS(v)}`, heistPay: v => `Heist payouts +${pctS(v)}`, biz: v => `Business profits +${pctS(v)}`,
+  decay: v => `Heat cools ${pctS(v)} faster`, income: v => `All income +${pctS(v)}`, luck: v => `Lucky drops ${pctS(v)} more often`,
+  speed: v => `Heists ${pctS(v)} faster`, empire: v => `Heist payouts & business profits +${pctS(v)}`,
+};
+
+// (betting games removed: the casino is a place to rob now)
+const DAILY_MINS = [5, 10, 15, 20, 30, 45, 60];
+
+// business upgrades + new achievements
+[
+  ['b1', 'Neon Signage',     '🏮', 2.5e5,  25,  2, 'Business profits ×2.'],
+  ['b2', 'Happy Hour',       '🍻', 2.5e8,  100, 2, 'Business profits ×2.'],
+  ['b3', 'Influencer Deals', '🤳', 2.5e11, 250, 2, 'Business profits ×2.'],
+  ['b4', 'Franchise Empire', '🏢', 2.5e14, 500, 3, 'Business profits ×3.'],
+  ['b5', 'Global Brand',     '🌍', 2.5e17, 800, 3, 'Business profits ×3.'],
+].forEach(([id, name, icon, cost, n, x, desc]) => {
+  const u = { id, name, icon, cost, desc: `${desc} (Needs ${n} business locations.)`, apply: m => { m.bizMult *= x; }, unlock: () => totalBiz() >= n };
+  UPGRADES.push(u); UP_BY_ID[id] = u;
+});
+A('biz1', 'Open for Business', '🌮', 'Buy your first business.', () => totalBiz() >= 1);
+A('biz100', 'Franchise King', '🏪', 'Own 100 business locations at once.', () => totalBiz() >= 100);
+A('biz500', 'Chain Reaction', '🏬', 'Own 500 business locations at once.', () => totalBiz() >= 500);
+A('mgrAll', 'Hands Off', '🤖', 'Hire every business manager.', () => BIZ.every(b => state.managers.includes(b.id)));
+A('turf1', 'Turf War', '🗺️', 'Take over your first district.', () => districtsOwned() >= 1);
+A('turfAll', 'Own the City', '🌆', 'Control every district of Port Solara.', () => districtsOwned() >= DISTRICTS.length);
+A('stars5', 'Most Wanted', '🚨', 'Reach 5 wanted stars.', () => state.stats.maxStars >= 5);
+A('escape', 'Slippery', '🏃', 'Escape a police raid.', () => state.stats.raidsEscaped >= 1);
+A('bribe10', 'On the Payroll', '💸', 'Pay off the cops 10 times.', () => state.stats.bribes >= 10);
+A('daily7', 'Regular', '📅', 'Reach a 7-day login streak.', () => state.daily.streak >= 7);
+A('jobs10', 'Contractor', '📋', 'Complete 10 contracts.', () => state.stats.missionsDone >= 10);
+A('jobs50', 'Fixer for Hire', '🧾', 'Complete 50 contracts.', () => state.stats.missionsDone >= 50);
+A('casino1', 'Inside Job', '💎', 'Pull off a casino job.', () => state.stats.casinoWins >= 1);
+A('jackpot', 'Vault Master', '🔐', 'Open all 4 casino vault locks in one go.', () => state.stats.jackpots >= 1);
+A('natural', 'Eagle Eye', '💼', 'Follow the briefcase for 5 rounds.', () => state.stats.blackjacks >= 1);
+
+const totalBiz = () => BIZ.reduce((s, b) => s + (state.biz[b.id] || 0), 0);
+const districtsOwned = () => DISTRICTS.filter(d => state.districts[d.id]).length;
+const incomeRate = () => cache.cps + cache.bizRate;
+
+// ---------- businesses ----------
+const bizMilestones = b => BIZ_MILESTONES.filter(m => (state.biz[b.id] || 0) >= m).length;
+const bizCycle = b => b.time / Math.pow(2, bizMilestones(b));
+const bizPayoutNoBuff = b => b.rev * BIZ_SCALE * (state.biz[b.id] || 0) * mods.bizMult * cache.gm;
+const bizPayout = b => bizPayoutNoBuff(b) * buffMult('income');
+function bizCost(b, n) { const o = state.biz[b.id] || 0, r = bizR(b); return b.base * Math.pow(r, o) * (Math.pow(r, n) - 1) / (r - 1); }
+function bizMax(b) {
+  const o = state.biz[b.id] || 0, r = bizR(b), first = b.base * Math.pow(r, o);
+  if (state.cash < first) return 0;
+  let n = Math.floor(Math.log(state.cash * (r - 1) / first + 1) / Math.log(r));
+  while (n > 1 && bizCost(b, n) > state.cash) n--;
+  return Math.max(0, n);
+}
+function bizVisible(i) { const b = BIZ[i]; return i === 0 || (state.biz[b.id] || 0) > 0 || (state.biz[BIZ[i - 1].id] || 0) > 0 || state.runEarned >= b.base * 0.5; }
+function buyBiz(id, btn) {
+  const b = BIZ_BY_ID[id];
+  const n = state.buyAmt === 'max' ? bizMax(b) : state.buyAmt;
+  const cost = n > 0 ? bizCost(b, n) : Infinity;
+  if (n < 1 || cost > state.cash) { nope(btn); return; }
+  const before = bizMilestones(b);
+  state.cash -= cost; state.biz[id] = (state.biz[id] || 0) + n; state.stats.bizBought += n;
+  refreshCache(); sfx('buy'); buzz(8);
+  if (bizMilestones(b) > before) { toast(`⚡ <b>${esc(b.name)}</b> is now ×${Math.pow(2, bizMilestones(b))} faster!`, 'gold'); sfx('ach'); }
+  if (!state.hints.biz) { state.hints.biz = 1; toast('🏪 Tap the business bar to run it. Hire a manager to run it automatically.'); }
+  updateUI();
+}
+function hireManager(id, btn) {
+  const b = BIZ_BY_ID[id];
+  if (state.managers.includes(id) || !(state.biz[id] > 0)) return;
+  if (state.cash < b.mgr) { nope(btn); return; }
+  state.cash -= b.mgr; state.managers.push(id);
+  if (!state.bizRun[id]) state.bizRun[id] = now();
+  refreshCache(); sfx('win'); buzz(20);
+  toast(`🤖 <b>${esc(b.boss)}</b> now runs your ${esc(b.name)}. It earns even while you’re away.`, 'gold');
+  updateUI();
+}
+function runBiz(id) {
+  if (!(state.biz[id] > 0) || state.bizRun[id]) return;
+  state.bizRun[id] = now(); sfx('start');
+  updateUI();
+}
+function bizTick(t) {
+  for (const b of BIZ) {
+    const n = state.biz[b.id] || 0; if (!n) continue;
+    const managed = state.managers.includes(b.id);
+    if (managed && !state.bizRun[b.id]) state.bizRun[b.id] = t;
+    const start = state.bizRun[b.id]; if (!start) continue;
+    const cyc = bizCycle(b) * 1000, el = t - start;
+    if (el >= cyc) {
+      const runs = managed ? Math.floor(el / cyc) : 1;
+      earn(bizPayout(b) * runs); state.stats.bizCycles += runs;
+      if (managed) state.bizRun[b.id] = start + runs * cyc; else delete state.bizRun[b.id];
+    }
+  }
+}
+
+// ---------- turf ----------
+const nextDistrict = () => DISTRICTS.find(d => !state.districts[d.id]);
+function canTakeover(d) { return d === nextDistrict() && !state.takeover && totalCrew() >= d.crew && state.cash >= d.cost; }
+function startTakeover(id) {
+  const d = DIST_BY_ID[id];
+  if (!d || d !== nextDistrict() || state.takeover) return;
+  if (totalCrew() < d.crew) { toast(`You need ${fmt(d.crew)} crew members to take ${esc(d.name)}.`, 'bad'); return; }
+  if (state.cash < d.cost) { toast(`You need ${money(d.cost)} to take ${esc(d.name)}.`, 'bad'); return; }
+  state.cash -= d.cost;
+  const t = now(); state.takeover = { id, start: t, end: t + d.time * 1000 };
+  addHeat(12); sfx('start'); buzz([20, 40, 20]);
+  closeSheet(); toast(`🗺️ Your crew is moving in on <b>${esc(d.name)}</b>…`);
+  updateUI();
+}
+function turfTick(t) {
+  const tk = state.takeover;
+  if (tk && t >= tk.end) {
+    const d = DIST_BY_ID[tk.id];
+    state.takeover = null;
+    if (d) {
+      state.districts[d.id] = 1; state.stats.districts++;
+      recomputeMods();
+      if (!document.hidden) { splash('TURF TAKEN', `${d.icon} ${d.name} is yours`); sfx('prestige'); buzz([30, 50, 30]); }
+      toast(`🗺️ <b>${esc(d.name)}</b> is yours: ${esc(DIST_TEXT[d.eff](d.amt))}`, 'gold', () => { setTab('empire'); setEmpSub('turf'); });
+    }
+  }
+}
+
+// ---------- wanted level ----------
+const stars = () => Math.min(5, Math.floor(state.heat / 20));
+const layingLow = () => now() < state.layLowUntil;
+const heatGainMult = () => Math.max(0.4, 1 - 0.005 * ((state.crew.insider || 0) + (state.crew.lawyer || 0)));
+const heatDecay = () => (0.12 + 0.015 * state.managers.length) * (1 + mods.heatDecay) * (layingLow() ? 8 : 1);
+const bribeCost = () => Math.max(250, incomeRate() * 90);
+const raidCost = () => Math.max(500, state.cash * 0.15);
+function addHeat(v) {
+  if (layingLow() || !(v > 0)) return;
+  state.heat = Math.min(100, state.heat + v * heatGainMult());
+  state.stats.maxStars = Math.max(state.stats.maxStars, stars());
+}
+function heatTick(dt, t) {
+  if (state.raid) { if (t > state.raid.end) resolveRaid('timeout'); return; }
+  // at 100% heat stays maxed until the raid actually happens
+  if (state.heat >= 100) { if (!document.hidden && sheetMode !== 'intro') startRaid(); return; }
+  if (state.heat > 0) state.heat = Math.max(0, state.heat - heatDecay() * dt);
+}
+function bribe() {
+  const c = bribeCost();
+  if (state.heat < 1) return;
+  if (state.cash < c) { toast(`You need ${money(c)} to pay off the cops.`, 'bad'); return; }
+  state.cash -= c; state.heat = Math.max(0, state.heat - 40); state.stats.bribes++;
+  sfx('buy'); toast('💸 The cops are looking the other way. <b>Heat −40</b>');
+  if (sheetMode === 'wanted') showWanted(); updateUI();
+}
+function layLow() {
+  if (layingLow()) return;
+  state.layLowUntil = now() + 120000;
+  sfx('start'); toast('🏝️ Laying low for 2 minutes: heat drains fast, heists pay half.');
+  if (sheetMode === 'wanted') showWanted(); updateUI();
+}
+function startRaid() {
+  state.raid = { end: now() + 20000 }; state.stats.raids++;
+  sfx('fail'); buzz([200, 100, 200, 100, 200]);
+  showRaid();
+}
+function showRaid() {
+  const r = state.raid; if (!r) return;
+  openSheet(`<div class="bigicon">🚨</div><h2 class="center">POLICE RAID!</h2>
+    <p class="center">Port Solara PD is kicking in the door. Decide in <b><span data-end="${r.end}"></span></b> or they take what they find.</p>
+    <button class="btn gold" data-act="raidPay">💸 Pay them off · ${money(raidCost())}</button>
+    <p class="tiny center" style="margin-top:4px">Heat drops to 35%.</p>
+    <button class="btn danger" data-act="raidRun">🏃 Run for it · 55% chance</button>
+    <p class="tiny center" style="margin-top:4px">Escape: heat drops to 60%. Caught: lose 25% of your cash.</p>`, 'raid');
+}
+function resolveRaid(choice) {
+  if (!state.raid) return;
+  state.raid = null;
+  if (choice === 'pay') {
+    const c = raidCost(); state.cash = Math.max(0, state.cash - c); state.heat = 35; state.stats.bribes++;
+    toast(`💸 Paid off the raid: −${money(c)}`); sfx('buy');
+  } else if (choice === 'run' && Math.random() < 0.55) {
+    state.heat = 60; state.stats.raidsEscaped++;
+    splash('ESCAPED!', 'Over the fence and gone'); sfx('win'); buzz(30);
+  } else {
+    const lost = state.cash * 0.25; state.cash -= lost; state.heat = 25;
+    splash('BUSTED', `The cops seized ${money(lost)}`); sfx('fail'); buzz([60, 40, 60]);
+    toast(`🚔 Raid: the cops seized <b>${money(lost)}</b>. Keep your heat down!`, 'bad');
+  }
+  if (sheetMode === 'raid') closeSheet();
+  updateUI();
+}
+function starsHTML(n) { return `<b>${'★'.repeat(n)}</b>${'★'.repeat(5 - n)}`; }
+function showWanted() {
+  if (state.raid) { showRaid(); return; }
+  const s = stars(), ll = layingLow();
+  openSheet(`<div class="bigicon">🚨</div><h2 class="center">Wanted level</h2>
+    <div class="center wstars" style="font-size:26px">${starsHTML(s)}</div>
+    <div class="heat-meter"><i style="width:${state.heat.toFixed(1)}%"></i></div>
+    <p class="center muted">Heat: <b>${Math.floor(state.heat)}%</b> · cools ${heatDecay().toFixed(2)}%/s${ll ? ' (laying low)' : ''}</p>
+    <div class="statline"><span>Heist payouts</span><b>+${s * 8}%</b></div>
+    <div class="statline"><span>Heist success</span><b>−${s * 2}%</b></div>
+    <p class="muted">Heists and takeovers raise heat. At 100% the cops raid you. Managers, Inside Cops, Slick Lawyers and Old Harbor all help keep it down.</p>
+    <div class="row2"><button class="btn gold" data-act="bribe" ${state.heat < 1 ? 'disabled' : ''}>💸 Bribe −40<br><small>${money(bribeCost())}</small></button>
+    <button class="btn" data-act="laylow" ${ll ? 'disabled' : ''}>🏝️ Lay low<br><small>${ll ? `<span data-end="${state.layLowUntil}"></span> left` : '2 min · heists pay ½'}</small></button></div>
+    <button class="btn" data-act="close">Close</button>`, 'wanted');
+}
+
+// ---------- daily rewards & contracts ----------
+const dayStr = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayStr = () => dayStr(new Date(now()));
+const yesterdayStr = () => dayStr(new Date(now() - 86400000));
+const dailyReady = () => state.daily.last !== todayStr();
+function dailyDay() { // which day (1-7) claiming now would be
+  const s = state.daily.last === yesterdayStr() ? state.daily.streak + 1 : 1;
+  return ((s - 1) % 7) + 1;
+}
+function claimDaily() {
+  if (!dailyReady()) return;
+  state.daily.streak = state.daily.last === yesterdayStr() ? state.daily.streak + 1 : 1;
+  state.daily.last = todayStr(); state.stats.dailyClaims++;
+  const day = ((state.daily.streak - 1) % 7) + 1;
+  const cash = Math.max(50 * day, (incomeRate() + cache.tap) * 60 * DAILY_MINS[day - 1]);
+  earn(cash);
+  let extra = '';
+  if (day === 4) { if (!drop) spawnDrop(); extra = ' + a lucky drop'; }
+  if (day === 7) { addBuff('payday', 'income', 2, 1800, 'Payday', '💵'); extra = ' + income ×2 for 30 min'; }
+  splash(`DAY ${day}`, `+${money(cash)}${extra}`); sfx('ach'); buzz(30);
+  if (sheetMode === 'jobs') showJobs();
+  updateUI();
+}
+const MISSION_KINDS = {
+  heists: { icon: '💰', ok: () => HEISTS.some(heistUnlocked), stat: () => state.stats.heistWins, target: () => 5 + 2 * HEISTS.filter(heistUnlocked).length, text: n => `Win ${fmt(n)} heists` },
+  taps:   { icon: '👆', ok: () => true, stat: () => state.stats.allTaps, target: () => pick([150, 300, 500]), text: n => `Tap the sun ${fmt(n)} times` },
+  crew:   { icon: '👥', ok: () => true, stat: () => state.stats.crewHired, target: () => Math.max(10, Math.round(totalCrew() * 0.2 / 5) * 5), text: n => `Hire ${fmt(n)} crew members` },
+  earn:   { icon: '💵', ok: () => HEISTS.some(heistUnlocked), stat: () => state.stats.heistEarned, target: () => Math.max(200, cache.cpsNoBuff * 900), text: n => `Make ${money(n)} from heists`, money: true },
+  drops:  { icon: '💼', ok: () => state.runEarned >= 25, stat: () => state.stats.events, target: () => 2, text: n => `Grab ${n} lucky drops` },
+  ups:    { icon: '🛠️', ok: () => state.runEarned >= 100, stat: () => state.stats.upgradesBought, target: () => 3, text: n => `Buy ${n} upgrades` },
+  biz:    { icon: '🏪', ok: () => true, stat: () => state.stats.bizBought, target: () => Math.max(15, Math.round(totalBiz() * 0.3 / 5) * 5), text: n => `Buy ${fmt(n)} business locations` },
+  casino: { icon: '💎', ok: () => isOpen('casino'), stat: () => state.stats.casinoWins, target: () => 2, text: n => `Pull off ${n} casino jobs` },
+  turf:   { icon: '🗺️', ok: () => { const d = nextDistrict(); return !!d && totalCrew() >= d.crew * 0.6; }, stat: () => state.stats.districts, target: () => 1, text: () => 'Take over a district' },
+  bribe:  { icon: '💸', ok: () => state.heat >= 20, stat: () => state.stats.bribes, target: () => 1, text: () => 'Pay off the cops once' },
+};
+function genMission(delay) {
+  const taken = new Set(state.missions.map(m => m.kind));
+  const kinds = Object.keys(MISSION_KINDS).filter(k => !taken.has(k) && MISSION_KINDS[k].ok());
+  return { kind: pick(kinds.length ? kinds : ['taps']), mins: pick([3, 4, 5]), readyAt: now() + (delay || 0), target: null, base: null };
+}
+function activateMissions() {
+  const t = now();
+  for (const m of state.missions) if (m.base == null && t >= m.readyAt) {
+    if (!MISSION_KINDS[m.kind].ok()) m.kind = 'taps';
+    const K = MISSION_KINDS[m.kind]; m.target = K.target(); m.base = K.stat();
+  }
+}
+function ensureMissions() {
+  state.missions = state.missions.filter(m => m && MISSION_KINDS[m.kind]);
+  while (state.missions.length < 3) state.missions.push(genMission(0));
+  activateMissions();
+}
+const missionProg = m => m.base == null ? 0 : Math.max(0, Math.min(m.target, MISSION_KINDS[m.kind].stat() - m.base));
+const missionDone = m => m.base != null && missionProg(m) >= m.target;
+const jobsReady = () => dailyReady() || state.missions.some(missionDone);
+function claimMission(i) {
+  const m = state.missions[i]; if (!m || !missionDone(m)) return;
+  const cash = Math.max(40, (incomeRate() + cache.tap) * 60 * m.mins);
+  earn(cash); state.stats.missionsDone++;
+  let extra = '';
+  if (Math.random() < 0.15) { addBuff('frenzy', 'income', 7, 30, 'Heat Wave', '🔥'); extra = ' + 🔥 Heat Wave'; }
+  state.missions[i] = genMission(240000);
+  toast(`📋 Contract done: <b>+${money(cash)}</b>${extra}`, 'gold'); sfx('win'); buzz(25);
+  showJobs(); updateUI();
+}
+function swapMission(i) {
+  const m = state.missions[i];
+  if (!m || m.base == null || now() < state.missionSwapAt) return;
+  state.missions[i] = genMission(0); activateMissions();
+  state.missionSwapAt = now() + 180000;
+  showJobs();
+}
+function showJobs() {
+  const ready = dailyReady(), day = ready ? dailyDay() : ((state.daily.streak - 1) % 7) + 1;
+  const streakDone = ready ? day - 1 : day;
+  let h = `<h2>🎁 Daily reward</h2><p class="muted" style="margin:0">Come back every day to grow your streak. Miss a day and it starts over.</p>
+    <div class="daily-row">${DAILY_MINS.map((m, i) => `<div class="dday ${i < streakDone ? 'done' : ''} ${ready && i === day - 1 ? 'today' : ''}"><b>${i === 6 ? '💵' : i === 3 ? '💼' : '🎁'}</b>Day ${i + 1}</div>`).join('')}</div>
+    <button class="btn ${ready ? 'gold' : ''}" data-act="daily" ${ready ? '' : 'disabled'}>${ready ? `Claim day ${day}: ${DAILY_MINS[day - 1]} min of income${day === 7 ? ' + Payday' : day === 4 ? ' + lucky drop' : ''}` : 'Come back tomorrow ✓'}</button>
+    <h2 style="margin-top:18px">📋 Contracts</h2><p class="muted" style="margin:0">Finish jobs for big cash rewards.</p>`;
+  const canSwap = now() >= state.missionSwapAt;
+  state.missions.forEach((m, i) => {
+    if (m.base == null) { h += `<div class="job"><div class="jt"><span>⏳ New contract coming</span><span class="jr"><span data-end="${m.readyAt}"></span></span></div><div class="muted" style="margin-top:4px">Your fixer is lining up the next job.</div></div>`; return; }
+    const K = MISSION_KINDS[m.kind], p = missionProg(m), done = p >= m.target;
+    h += `<div class="job ${done ? 'complete' : ''}"><div class="jt"><span>${K.icon} ${esc(K.text(m.target))}</span><span class="jr">💵 ${m.mins} min of income</span></div>
+      <div class="pbar"><i style="width:${(p / m.target * 100).toFixed(1)}%"></i></div>
+      <div class="jbtns"><span>${K.money ? money(p) : fmt(p)} / ${K.money ? money(m.target) : fmt(m.target)}</span>
+      ${done ? `<button class="buy" data-act="claimJob" data-id="${i}">Claim</button>` : `<button class="mini" data-act="swapJob" data-id="${i}" ${canSwap ? '' : 'disabled style="opacity:.4"'}>${canSwap ? '🔄 Swap' : '🔄 <span data-end="' + state.missionSwapAt + '"></span>'}</button>`}</div></div>`;
+  });
+  h += `<button class="btn" data-act="close">Close</button>`;
+  openSheet(h, 'jobs');
+}
+
+// ---------- casino jobs: skill only, no bets, nothing to lose ----------
+// Rewarded-ad spot. For now it just gives the reward; the real ad call goes in here later.
+function rewardSpot(done) { done(); }
+const CZ_MAX = 3, CZ_WAIT = 240000, VAULT_MINS = [.3, .6, 1.2, 2.4], CASE_MINS = [.3, .4, .6, .9, 1.4];
+const czCash = m => Math.max(60 * m, (incomeRate() + cache.tap * 2) * 60 * m);
+let vault = null, caseGame = null;
+function czRefill() { const c = state.casino, t = now(); if (c.tries >= CZ_MAX) { c.at = t; return; } while (c.tries < CZ_MAX && t - c.at >= CZ_WAIT) { c.tries++; c.at += CZ_WAIT; } }
+function czSpend() { czRefill(); const c = state.casino; if (c.tries < 1) { toast('The guards are on alert. Wait a little, or get 3 more break-ins.', 'bad'); sfx('nope'); return false; } if (c.tries >= CZ_MAX) c.at = now(); c.tries--; return true; }
+function czPay(mins) { const v = czCash(mins); earn(v); state.stats.casinoLoot += v; const r = $('#emp-casino').getBoundingClientRect(); bills(r.left + r.width / 2, innerHeight * .5, 5); return v; }
+function vaultZone() { const v = vault, w = [64, 50, 38, 28][v.lock], a = rand(0, 360); v.a = a; v.w = w; const p = d => { const q = (d - 90) * Math.PI / 180; return (100 + 74 * Math.cos(q)).toFixed(1) + ' ' + (100 + 74 * Math.sin(q)).toFixed(1); }; $('#czZone').setAttribute('d', `M ${p(a)} A 74 74 0 0 1 ${p(a + w)}`); setText($('#czNum'), v.lock + 1); v.dir = v.lock % 2 ? -1 : 1; v.sp = [150, 185, 220, 255][v.lock]; }
+function vaultLoop(ts) { if (!vault) return; const v = vault; if (v.ts) v.ang = (v.ang + v.dir * v.sp * Math.min(.05, (ts - v.ts) / 1000) + 360) % 360; v.ts = ts; $('#czNeedle').setAttribute('transform', `rotate(${v.ang.toFixed(1)} 100 100)`); requestAnimationFrame(vaultLoop); }
+function vaultTap() {
+  const msg = $('#czVaultMsg'), btn = $('#czVaultBtn');
+  if (!vault) { if (caseGame || !czSpend()) return; vault = { lock: 0, ang: rand(0, 360), got: 0 }; vaultZone(); sfx('start'); msg.className = 'cresult'; setText(msg, 'Tap when the needle is in the green.'); setText(btn, 'CRACK!'); requestAnimationFrame(vaultLoop); updateCasino(); return; }
+  const v = vault, d = ((v.ang - v.a) % 360 + 360) % 360, hit = d <= v.w + 5 || d >= 355;
+  if (!hit) { vault = null; sfx('fail'); buzz(60); const D = $('#czDial'); D.classList.remove('bad'); void D.getBoundingClientRect(); D.classList.add('bad'); msg.className = 'cresult ' + (v.got ? 'win' : 'lose'); setText(msg, v.got ? `Alarm! You got out with ${money(v.got)}.` : 'Alarm! You got out with nothing this time.'); setText(btn, 'Try again'); updateCasino(); return; }
+  v.got += czPay(VAULT_MINS[v.lock]); v.lock++; sfx('buy'); buzz(20); msg.className = 'cresult win';
+  if (v.lock > 3) { vault = null; state.stats.casinoWins++; state.stats.jackpots++; sfx('win'); splash('VAULT OPEN!', `+${money(v.got)}`); setText(msg, `Clean getaway with ${money(v.got)}!`); setText(btn, 'Go again'); updateUI(); return; }
+  setText(msg, `Lock ${v.lock} open! ${money(v.got)} so far.`); vaultZone();
+}
+const casePos = [0, 94, 188];
+function drawCases() { $$('#czCases button').forEach((b, i) => { b.style.transform = `translateX(${casePos[caseGame ? caseGame.at[i] : i]}px)`; }); }
+function caseStart() { if (caseGame || vault || !czSpend()) return; caseGame = { round: 0, got: 0, at: [0, 1, 2], win: 0, open: false }; $('#czCaseBtn').disabled = true; updateCasino(); caseRound(); }
+async function caseRound() {
+  const g = caseGame, wait = ms => new Promise(r => setTimeout(r, ms)), box = $('#czCases'), bs = $$('#czCases button'), msg = $('#czCaseMsg');
+  bs.forEach(b => b.classList.remove('ok', 'no', 'show')); box.classList.remove('pick'); g.open = false; g.win = Math.floor(Math.random() * 3); drawCases();
+  msg.className = 'cresult'; setText(msg, `Round ${g.round + 1}: this one!`); bs[g.win].classList.add('show'); await wait(950); if (caseGame !== g) return; bs[g.win].classList.remove('show'); await wait(250);
+  setText(msg, 'Watch closely…'); const sp = [360, 300, 245, 205, 170][g.round], n = 4 + g.round * 2; bs.forEach(b => b.style.transitionDuration = sp * .9 + 'ms');
+  for (let k = 0; k < n; k++) { if (caseGame !== g) return; const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3; [g.at[a], g.at[b]] = [g.at[b], g.at[a]]; drawCases(); if (k % 2) sfx('tap'); await wait(sp); }
+  setText(msg, 'Which one has the cash?'); box.classList.add('pick'); g.open = true;
+}
+function casePick(i) {
+  const g = caseGame; if (!g || !g.open) return; g.open = false; const bs = $$('#czCases button'), msg = $('#czCaseMsg'); $('#czCases').classList.remove('pick'); bs[g.win].classList.add('show', 'ok');
+  const end = t => { caseGame = null; $('#czCaseBtn').disabled = false; setText($('#czCaseBtn'), t); updateUI(); };
+  if (i !== g.win) { bs[i].classList.add('no'); sfx('fail'); buzz(50); msg.className = 'cresult ' + (g.got ? 'win' : 'lose'); setText(msg, g.got ? `Wrong case. You still leave with ${money(g.got)}.` : 'Wrong case. Better luck next time.'); if (g.round >= 3) state.stats.casinoWins++; end('Try again'); return; }
+  g.got += czPay(CASE_MINS[g.round]); g.round++; sfx('buy'); buzz(20); msg.className = 'cresult win'; setText(msg, `Got it! ${money(g.got)} so far.`);
+  if (g.round >= 5) { state.stats.casinoWins++; state.stats.blackjacks++; sfx('win'); splash('EAGLE EYE!', `+${money(g.got)}`); setText(msg, `Never lost it! ${money(g.got)} is yours.`); end('Go again'); return; }
+  setTimeout(() => { if (caseGame === g) caseRound(); }, 1000);
+}
+function updateCasino() {
+  czRefill(); const c = state.casino;
+  setHTML($('#czTries'), '🎭'.repeat(c.tries) + '▫️'.repeat(Math.max(0, CZ_MAX - c.tries)) + (c.tries < CZ_MAX ? ` <small>next in ${fmtTime((CZ_WAIT - (now() - c.at)) / 1000)}</small>` : ''));
+  $('#czMore').classList.toggle('gone', c.tries > 0);
+}
+
+// ---------- one thing at a time: features show up as you earn ----------
+const GATES = [
+  { id: 'heists', nm: 'Heists', ic: '💰', el: '.tab[data-tab="heists"]', tab: 'heists', ok: () => HEISTS.some(heistUnlocked) || state.stats.heistWins > 0 },
+  { id: 'empire', nm: 'Businesses', ic: '🏪', el: '.tab[data-tab="empire"]', tab: 'empire', ok: () => state.allTimeEarned >= 150 },
+  { id: 'jobs', nm: 'Daily rewards and contracts', ic: '📋', el: '#btnJobs', ok: () => state.allTimeEarned >= 400 },
+  { id: 'garage', nm: 'Garage', ic: '🏎️', el: '.tab[data-tab="garage"]', tab: 'garage', ok: () => state.allTimeEarned >= 900 },
+  { id: 'phone', nm: 'Phone deals', ic: '📱', el: '#btnPhone', ok: () => state.allTimeEarned >= 2500 },
+  { id: 'wanted', nm: 'Wanted level', ic: '🚨', el: '#btnWanted,#heatCard', ok: () => state.allTimeEarned >= 6000 },
+  { id: 'turf', nm: 'Turf', ic: '🗺️', el: '#empSeg [data-sub="turf"]', tab: 'empire', ok: () => state.allTimeEarned >= 1.8e4 },
+  { id: 'casino', nm: 'The casino', ic: '💎', el: '#empSeg [data-sub="casino"]', tab: 'empire', ok: () => state.allTimeEarned >= 1.2e5 },
+  { id: 'legend', nm: 'Legend', ic: '⭐', el: '.tab[data-tab="legend"]', tab: 'legend', ok: () => state.allTimeEarned >= 2e7 },
+];
+const isOpen = id => !!state.hints['g_' + id];
+let gateAt = 0;
+function checkGates(quiet) {
+  for (const g of GATES) {
+    let on = isOpen(g.id);
+    if (!on && g.ok() && (quiet || now() - gateAt > 6000)) { state.hints['g_' + g.id] = 1; on = true; if (!quiet) { gateAt = now(); splash('NEW!', g.nm); sfx('ach'); toast(`${g.ic} <b>${g.nm}</b> unlocked`, 'gold', g.tab ? () => setTab(g.tab) : undefined); if (g.tab) nudgeTab(g.tab); } }
+    $$(g.el).forEach(e => e.classList.toggle('gone', !on));
+  }
+}
+
+// ---------- empire UI ----------
+let empSub = 'biz';
+const bizEls = {}, distEls = {};
+function setEmpSub(s) {
+  empSub = s;
+  $$('#empSeg button').forEach(b => b.classList.toggle('on', b.dataset.sub === s));
+  ['biz', 'turf', 'casino'].forEach(k => $('#emp-' + k).classList.toggle('hide', k !== s));
+  updateUI();
+}
+function buildBiz() {
+  const wrap = $('#bizList'); wrap.innerHTML = '';
+  BIZ.forEach(b => {
+    const el = document.createElement('div'); el.className = 'card biz-card';
+    el.innerHTML = `<div class="hrow"><div class="ic big"><span class="bi">${b.icon}</span><span class="cnt">0</span></div>
+      <div class="hinfo"><div class="hname"></div><div class="hdesc mtxt"></div>
+      <div class="bbar" data-act="runBiz" data-id="${b.id}"><div class="fill"></div><div class="htext"></div></div></div></div>
+      <div class="row2"><button class="buy" data-act="buyBiz" data-id="${b.id}"><span class="bc"></span><span class="bq"></span></button>
+      <button class="buy mgr" data-act="hireMgr" data-id="${b.id}"><span class="bc"></span><span class="bq"></span></button></div>`;
+    wrap.appendChild(el);
+    bizEls[b.id] = { el, name: $('.hname', el), m: $('.mtxt', el), cnt: $('.cnt', el), bi: $('.bi', el), bar: $('.bbar', el), fill: $('.fill', el), text: $('.htext', el),
+      buy: $('[data-act="buyBiz"]', el), bc: $('[data-act="buyBiz"] .bc', el), bq: $('[data-act="buyBiz"] .bq', el),
+      mgr: $('[data-act="hireMgr"]', el), mc: $('[data-act="hireMgr"] .bc', el), mq: $('[data-act="hireMgr"] .bq', el) };
+  });
+}
+function updateBiz() {
+  const t = now(); let lockedShown = false;
+  setText($('#bizSummary'), `${fmt(totalBiz())} owned · ${money(cache.bizRate)}/s managed`);
+  BIZ.forEach((b, i) => {
+    const E = bizEls[b.id];
+    if (!bizVisible(i)) {
+      if (lockedShown) { E.el.style.display = 'none'; return; }
+      lockedShown = true; E.el.style.display = ''; E.el.classList.add('locked');
+      setText(E.bi, '❔'); setText(E.name, '???'); setText(E.cnt, '0');
+      setText(E.m, `Shows up around ${money(b.base * 0.5)} earned`);
+      E.bar.style.display = 'none'; E.buy.style.visibility = 'hidden'; E.mgr.style.visibility = 'hidden';
+      return;
+    }
+    E.el.style.display = ''; E.el.classList.remove('locked'); E.bar.style.display = ''; E.buy.style.visibility = ''; E.mgr.style.visibility = '';
+    setText(E.bi, b.icon); setText(E.name, b.name);
+    const n = state.biz[b.id] || 0, managed = state.managers.includes(b.id);
+    setText(E.cnt, fmt(n));
+    const nextM = BIZ_MILESTONES.find(m => n < m);
+    setHTML(E.m, managed ? `<span class="mgr-tag">🤖 ${esc(b.boss)}</span>${nextM ? ` · speed ×2 at ${nextM}` : ''}` : (nextM ? `Speed ×2 at ${nextM} owned` : 'Max speed'));
+    const cyc = bizCycle(b), pay = n ? bizPayout(b) : b.rev * BIZ_SCALE * mods.bizMult * cache.gm;
+    const run = state.bizRun[b.id];
+    E.bar.classList.toggle('fast', !!run && cyc < 0.35);
+    E.bar.classList.toggle('idle', n > 0 && !run && !managed);
+    if (!n) { E.fill.style.width = '0%'; setText(E.text, `Buy one to earn ${money(pay)} every ${fmtTime(cyc)}`); }
+    else if (run) {
+      const p = Math.min(1, (t - run) / (cyc * 1000));
+      E.fill.style.width = (p * 100).toFixed(1) + '%';
+      setText(E.text, cyc < 0.35 ? `⚡ ${money(pay / cyc)}/s` : `${money(pay)} · ${fmtTime(cyc * (1 - p))}`);
+    } else { E.fill.style.width = '0%'; setText(E.text, `▶ Tap to run: ${money(pay)} in ${fmtTime(cyc)}`); }
+    let k = state.buyAmt === 'max' ? Math.max(1, bizMax(b)) : state.buyAmt;
+    const cost = bizCost(b, k);
+    setText(E.bc, money(cost)); setText(E.bq, `Buy ×${fmt(k)}`); E.buy.classList.toggle('off', state.cash < cost);
+    if (managed) { E.mgr.classList.add('off'); E.mgr.disabled = true; setText(E.mc, 'Managed ✓'); setText(E.mq, esc(b.boss)); }
+    else { E.mgr.disabled = !n; E.mgr.classList.toggle('off', !n || state.cash < b.mgr); setText(E.mc, money(b.mgr)); setText(E.mq, n ? 'Hire manager' : 'Buy one first'); }
+  });
+}
+function buildMap() {
+  let s = `<defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d3a5c"/><stop offset="1" stop-color="#1a0b3a"/></linearGradient>
+    <linearGradient id="ownedGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d95"/><stop offset="1" stop-color="#ff8c42"/></linearGradient>
+    <linearGradient id="takeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8c42" stop-opacity=".7"/><stop offset="1" stop-color="#3d1263"/></linearGradient></defs>
+    <rect width="360" height="430" fill="url(#sea)"/>`;
+  for (let i = 0; i < 14; i++) { const x = 20 + (i * 53) % 330, y = 360 + (i * 37) % 60; s += `<path d="M${x} ${y} q6 -5 12 0 q6 5 12 0" fill="none" stroke="rgba(45,226,230,.35)" stroke-width="1.5"/>`; }
+  s += `<path d="M345,0 330,70 300,120 285,190 270,245 255,240 240,320 115,345 0,360" fill="none" stroke="#ffd9a0" stroke-width="7" stroke-linejoin="round" opacity=".55"/>
+    <path d="M240,322 L282,366" stroke="#ffd9a0" stroke-width="3" stroke-dasharray="4 4" opacity=".7"/>`;
+  DISTRICTS.forEach(d => { s += `<polygon class="d" id="d-${d.id}" data-act="district" data-id="${d.id}" points="${d.pts}"/>`; });
+  DISTRICTS.forEach(d => { s += `<text class="lbl" id="l-${d.id}" x="${d.lx}" y="${d.ly}"><tspan x="${d.lx}" font-size="18">${d.icon}</tspan><tspan x="${d.lx}" dy="15" font-size="9.5">${esc(d.name)}</tspan></text>`; });
+  $('#map').innerHTML = s;
+  const wrap = $('#turfList'); wrap.innerHTML = '';
+  DISTRICTS.forEach(d => {
+    const el = document.createElement('button'); el.className = 'card turf-row'; el.dataset.act = 'district'; el.dataset.id = d.id;
+    el.innerHTML = `<div class="ic">${d.icon}</div><div class="hinfo"><div class="hname">${esc(d.name)}</div><div class="hdesc">${esc(DIST_TEXT[d.eff](d.amt))}</div></div><div class="tstat"></div>`;
+    wrap.appendChild(el); distEls[d.id] = { el, st: $('.tstat', el) };
+  });
+}
+function updateTurf() {
+  const nd = nextDistrict(), tk = state.takeover, t = now();
+  setText($('#turfSummary'), `${districtsOwned()} / ${DISTRICTS.length} controlled`);
+  DISTRICTS.forEach(d => {
+    const poly = $('#d-' + d.id), lbl = $('#l-' + d.id), owned = !!state.districts[d.id];
+    const taking = tk && tk.id === d.id, avail = !owned && !tk && d === nd;
+    poly.setAttribute('class', 'd ' + (owned ? 'owned' : taking ? 'taking' : avail ? 'avail' : 'locked'));
+    lbl.setAttribute('class', 'lbl' + (owned || taking || avail ? '' : ' lock'));
+    const E = distEls[d.id];
+    E.el.classList.toggle('owned', owned);
+    setHTML(E.st, owned ? '<span style="color:var(--green)">✓ Yours</span>' : taking ? `⏳ ${fmtTime((tk.end - t) / 1000)}` : d === nd ? `${money(d.cost)}<br><span class="muted">${fmt(d.crew)} crew</span>` : '🔒');
+  });
+  let h;
+  if (tk) { const d = DIST_BY_ID[tk.id], p = Math.min(1, (t - tk.start) / (tk.end - tk.start)); h = `<div class="card"><div class="hname">⏳ Taking over ${d.icon} ${esc(d.name)}</div><div class="pbar"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="muted">${fmtTime((tk.end - t) / 1000)} left · then: ${esc(DIST_TEXT[d.eff](d.amt))}</div></div>`; }
+  else if (nd) { const ok = canTakeover(nd); h = `<div class="card"><div class="hname">Next target: ${nd.icon} ${esc(nd.name)}</div><div class="hdesc">${esc(DIST_TEXT[nd.eff](nd.amt))} · takes ${fmtTime(nd.time)} · +heat</div>
+      <div class="reqs"><span class="req ${totalCrew() >= nd.crew ? 'ok' : ''}">👥 ${fmt(Math.min(totalCrew(), nd.crew))}/${fmt(nd.crew)} crew</span><span class="req ${state.cash >= nd.cost ? 'ok' : ''}">💵 ${money(nd.cost)}</span></div>
+      <button class="buy wide ${ok ? '' : 'off'}" data-act="takeover" data-id="${nd.id}">Take over ${esc(nd.name)}</button></div>`; }
+  else h = `<div class="card center"><div class="hname">🌆 You own Port Solara</div><div class="muted">Every district answers to you.</div></div>`;
+  setHTML($('#turfInfo'), h);
+}
+function showDistrict(id) {
+  const d = DIST_BY_ID[id]; if (!d) return;
+  const owned = !!state.districts[id], tk = state.takeover, nd = nextDistrict();
+  let btn;
+  if (owned) btn = `<button class="btn" disabled>✓ You control it</button>`;
+  else if (tk && tk.id === id) btn = `<button class="btn" disabled>⏳ Takeover in progress: <span data-end="${tk.end}"></span></button>`;
+  else if (d !== nd) btn = `<button class="btn" disabled>🔒 Take ${esc(nd ? nd.name : '')} first</button>`;
+  else if (tk) btn = `<button class="btn" disabled>Finish your current takeover first</button>`;
+  else btn = `<button class="btn ${canTakeover(d) ? 'gold' : ''}" data-act="takeover" data-id="${id}" ${canTakeover(d) ? '' : 'disabled'}>${canTakeover(d) ? `Take over for ${money(d.cost)}` : totalCrew() < d.crew ? `Need ${fmt(d.crew - totalCrew())} more crew` : `Need ${money(d.cost - state.cash)} more`}</button>`;
+  openSheet(`<div class="bigicon">${d.icon}</div><h2 class="center">${esc(d.name)}</h2>
+    <p class="center">${esc(DIST_TEXT[d.eff](d.amt))}</p>
+    <div class="statline"><span>Cost</span><b>${money(d.cost)}</b></div>
+    <div class="statline"><span>Crew needed</span><b>${fmt(d.crew)} (you have ${fmt(totalCrew())})</b></div>
+    <div class="statline"><span>Takeover time</span><b>${fmtTime(d.time)}</b></div>
+    <p class="muted center">Takeovers raise your heat. Districts reset when you skip town.</p>
+    ${btn}<button class="btn" data-act="close">Close</button>`, 'district');
+}
+function updateEmpire() { if (empSub === 'biz') updateBiz(); else if (empSub === 'turf') updateTurf(); else updateCasino(); }
+function updateHeatUI() {
+  const s = stars(), ll = layingLow();
+  setHTML($('#wStars'), starsHTML(s));
+  $('#wFill').style.width = state.heat.toFixed(1) + '%';
+  $('#btnWanted').classList.toggle('hot', s >= 4 || !!state.raid);
+  $('#jobsBadge').classList.toggle('hide', !jobsReady());
+  const hc = $('#heatCard');
+  if (hc && currentTab === 'heists') {
+    setHTML($('#hcStars'), starsHTML(s));
+    $('#hcFill').style.width = state.heat.toFixed(1) + '%';
+    setText($('#hcText'), ll ? `🏝️ Laying low: ${fmtTime((state.layLowUntil - now()) / 1000)} left · heists pay ½` : `Heat ${Math.floor(state.heat)}% · heists +${s * 8}% pay, −${s * 2}% success`);
+    setText($('#hcBribe'), `💸 Bribe −40 · ${money(bribeCost())}`);
+    $('#hcBribe').classList.toggle('off', state.heat < 1 || state.cash < bribeCost());
+    $('#hcLay').classList.toggle('off', ll);
+  }
+}
+
+// ---------- main loop ----------
+let lastTick = now();
+function tick() {
+  const t = now();
+  let dt = (t - lastTick) / 1000; lastTick = t;
+  if (dt < 0) dt = 0;
+  refreshCache();
+  if (dt > 30) handleOffline(dt);
+  else { earn(cache.cps * dt); state.stats.playTime += dt; }
+  if (cache.cpsNoBuff > state.stats.bestCps) state.stats.bestCps = cache.cpsNoBuff;
+  if (state.buffs.length && state.buffs.some(b => b.end <= t)) { state.buffs = state.buffs.filter(b => b.end > t); refreshCache(); }
+  if (mods.autoHeist) for (const id of Object.keys(state.heists)) if (t >= state.heists[id].end) collectHeist(id, true);
+  bizTick(t); turfTick(t); heatTick(dt > 30 ? 0 : dt, t);
+  if (!drop && t >= state.nextEventAt && !document.hidden && state.runEarned >= 25) spawnDrop();
+  if (drop) { if (t >= drop.expires) removeDrop(); else if (drop.expires - t < 2500) drop.el.classList.add('fading'); }
+  dealTick(t);
+  if (t - lastAch > 1000) { lastAch = t; checkAchievements(); activateMissions(); checkGates(); }
+  if (t - lastSave > 15000) save();
+}
+
+// ---------- audio & haptics ----------
+let AC = null, lastTapSfx = 0;
+function sfx(kind) {
+  if (!state.settings.sound) return;
+  try {
+    if (!AC) return;
+    if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime;
+    const tone = (f, d, type = 'square', g = .05, when = 0, f2) => {
+      const o = AC.createOscillator(), v = AC.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t0 + when);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + when + d);
+      v.gain.setValueAtTime(g, t0 + when); v.gain.exponentialRampToValueAtTime(0.0001, t0 + when + d);
+      o.connect(v).connect(AC.destination); o.start(t0 + when); o.stop(t0 + when + d + .02);
+    };
+    switch (kind) {
+      case 'tap': { const p = performance.now(); if (p - lastTapSfx < 45) return; lastTapSfx = p; tone(520 + Math.random() * 140, .06, 'triangle', .05, 0, 900); break; }
+      case 'buy': tone(660, .08, 'square', .03); tone(990, .1, 'square', .03, .07); break;
+      case 'win': [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, 'triangle', .06, i * .08)); break;
+      case 'fail': tone(420, .35, 'sawtooth', .04, 0, 90); break;
+      case 'drop': [880, 1175, 1568].forEach((f, i) => tone(f, .12, 'sine', .07, i * .06)); break;
+      case 'msg': tone(1318, .07, 'sine', .05); tone(1760, .1, 'sine', .05, .09); break;
+      case 'ach': [784, 988, 1175, 1568].forEach((f, i) => tone(f, .18, 'triangle', .05, i * .07)); break;
+      case 'start': tone(160, .18, 'sawtooth', .035, 0, 420); break;
+      case 'nope': tone(180, .12, 'square', .03); break;
+      case 'prestige': [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .32, 'triangle', .05, i * .1)); break;
+    }
+  } catch (e) { /* audio not available */ }
+}
+function unlockAudio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+}
+function buzz(p) { if (state.settings.vibrate && navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+function nope(btn) { sfx('nope'); if (btn) { btn.classList.remove('flash-fail'); void btn.offsetWidth; btn.classList.add('flash-fail'); } }
+
+// ---------- effects ----------
+let fxCount = 0;
+function floatText(x, y, txt, cls = '') {
+  if (fxCount > 30) return; fxCount++;
+  const el = document.createElement('div'); el.className = 'float ' + cls; el.textContent = txt;
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  $('#fx').appendChild(el);
+  setTimeout(() => { el.remove(); fxCount--; }, 960);
+}
+function bills(x, y, n) {
+  if (!state.settings.particles) return;
+  for (let i = 0; i < n; i++) {
+    if (fxCount > 45) return; fxCount++;
+    const el = document.createElement('div'); el.className = 'bill'; el.textContent = Math.random() < .8 ? '💵' : '🪙';
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.style.setProperty('--dx', rand(-95, 95) + 'px'); el.style.setProperty('--dy', rand(-140, -60) + 'px'); el.style.setProperty('--r', rand(-220, 220) + 'deg');
+    $('#fx').appendChild(el);
+    setTimeout(() => { el.remove(); fxCount--; }, 960);
+  }
+}
+function flash(el, cls) { el.classList.remove('flash-win', 'flash-fail'); void el.offsetWidth; el.classList.add(cls); }
+function splash(big, small) { $('#splash').innerHTML = `<div class="splash-in"><div class="splash-big">${esc(big)}</div>${small ? `<div class="splash-small">${esc(small)}</div>` : ''}</div>`; }
+function toast(html, cls = '', onClick) {
+  const box = $('#toasts');
+  while (box.children.length >= 3) box.firstChild.remove();
+  const el = document.createElement('div'); el.className = 'toast ' + cls; el.innerHTML = html;
+  if (onClick) { el.style.cursor = 'pointer'; el.addEventListener('click', () => { el.remove(); onClick(); }); }
+  box.appendChild(el);
+  setTimeout(() => el.classList.add('out'), 3300);
+  setTimeout(() => el.remove(), 3700);
+}
+
+// ---------- sheets ----------
+let sheetMode = null;
+function openSheet(html, mode) { sheetMode = mode || 'generic'; const s = $('#sheet'); s.innerHTML = html; $('#sheetWrap').classList.add('open'); s.scrollTop = 0; }
+function closeSheet() { $('#sheetWrap').classList.remove('open'); sheetMode = null; }
+const sheetOpen = () => sheetMode !== null;
+
+function showUpgrade(id) {
+  const u = UP_BY_ID[id]; if (!u) return;
+  const can = state.cash >= u.cost;
+  openSheet(`<div class="bigicon">${u.icon}</div><h2 class="center">${esc(u.name)}</h2>
+    <p class="center">${esc(u.desc)}</p>
+    <div class="statline"><span>Cost</span><b>${money(u.cost)}</b></div>
+    <button class="btn ${can ? 'pri' : ''}" data-act="buyUp" data-id="${u.id}" ${can ? '' : 'disabled'}>${can ? 'Buy upgrade' : `Need ${money(u.cost - state.cash)} more`}</button>
+    <button class="btn" data-act="close">Close</button>`, 'up');
+}
+function showPerk(id) {
+  const p = PERK_BY_ID[id]; if (!p) return;
+  const owned = state.perks.includes(id), can = !owned && state.cred >= p.cost;
+  openSheet(`<div class="bigicon">${p.icon}</div><h2 class="center">${esc(p.name)}</h2>
+    <p class="center">${esc(p.desc)}</p>
+    <div class="statline"><span>Cost</span><b>★ ${fmt(p.cost)}</b></div>
+    ${!owned ? `<p class="muted center">Spending Cred lowers your unspent-Cred income bonus by ${pctS(p.cost * mods.credPct)}.</p>` : ''}
+    <button class="btn ${can ? 'gold' : ''}" data-act="buyPerk" data-id="${p.id}" ${can ? '' : 'disabled'}>${owned ? 'Owned ✓' : can ? `Unlock for ★ ${fmt(p.cost)}` : `Need ★ ${fmt(p.cost - state.cred)} more`}</button>
+    <button class="btn" data-act="close">Close</button>`, 'perk');
+}
+function showIntro() {
+  openSheet(`<div class="intro"><div class="intro-title">SUNSET HEAT</div><div class="intro-sub">Port Solara</div>
+    <p>You just stepped off the bus in Port Solara with $0, knockoff sunglasses and big dreams.</p>
+    <div class="howto">
+      <div>🌅 <b>Tap the sun</b> to hustle up cash.</div>
+      <div>👥 <b>Hire a crew</b>. They earn for you, even while you’re away.</div>
+      <div>💰 <b>Pull off heists</b> for big scores. Tap a running heist to speed it up.</div>
+      <div>🆕 <b>New things unlock one at a time</b> as you earn: heists, businesses, cars, a casino to rob and more.</div>
+    </div>
+    <button class="btn pri" data-act="close">Let’s get this bread 🌴</button></div>`, 'intro');
+  state.seenIntro = true; save();
+}
+
+function openPhone() { renderPhone(); }
+function renderPhone() {
+  state.unread = 0;
+  const msgs = state.msgs.slice(-30);
+  let h = `<h2>📱 Messages</h2><div class="thread" id="thread">`;
+  if (!msgs.length) h += `<div class="bub sys">No texts yet. Make some money and people will start hitting you up. They always do.</div>`;
+  for (const m of msgs) {
+    if (m.me) h += `<div class="bub me">${esc(m.text)}</div>`;
+    else if (m.sys) h += `<div class="bub sys">${esc(m.text)}</div>`;
+    else { const c = CONTACTS[m.who] || CONTACTS.unknown; h += `<div class="bub"><div class="who">${c.emoji} ${esc(c.name)}</div>${esc(m.text)}</div>`; }
+  }
+  h += `</div>`;
+  const d = state.deal;
+  if (d) {
+    const c = CONTACTS[d.who];
+    if (d.kind === 'deal') h += `<div class="offer"><div class="muted">Offer from ${c.emoji} ${esc(c.name)} · expires in <span data-end="${d.expires}"></span></div>
+      <div class="gut">Your gut says this works out about <b>${Math.round(Math.min(.95, d.chance + mods.dealBonus) * 100)}%</b> of the time.</div>
+      <div class="row2"><button class="btn pri" data-act="dealYes">Send ${money(d.cost)}</button><button class="btn" data-act="dealNo">Pass</button></div></div>`;
+    else h += `<div class="offer"><div class="muted">${c.emoji} ${esc(c.name)} · gone in <span data-end="${d.expires}"></span></div>
+      <button class="btn gold" data-act="freebie">Go grab it 🏃</button></div>`;
+  }
+  for (const a of state.activeDeals) {
+    const c = CONTACTS[a.who];
+    h += `<div class="waiting"><span>⏳ Waiting on ${c.emoji} ${esc(c.name)} (${money(a.cost)} → ${money(a.ret)})</span><span data-end="${a.resolveAt}"></span></div>`;
+  }
+  h += `<button class="btn" data-act="close">Close</button>`;
+  openSheet(h, 'phone');
+  const th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
+  updateTop();
+}
+
+let menuTab = 'ach';
+function openMenu(tab) { if (tab) menuTab = tab; renderMenu(); }
+function renderMenu() {
+  const segs = [['ach', '🏆 Awards'], ['stats', '📊 Stats'], ['set', '⚙️ Settings']];
+  let h = `<div class="seg menu-seg">${segs.map(([k, l]) => `<button data-act="menuTab" data-tab="${k}" class="${menuTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (menuTab === 'ach') {
+    const got = new Set(state.achievements);
+    h += `<p class="center muted">${got.size} / ${ACH.length} unlocked · each one gives <b>+1% income</b></p>
+      <div class="ach-info" id="achInfo">Tap a badge to see what it’s for.</div>
+      <div class="ach-grid">${ACH.map(a => `<button class="ach ${got.has(a.id) ? 'got' : ''}" data-act="achInfo" data-id="${a.id}">${a.icon}</button>`).join('')}</div>`;
+  } else if (menuTab === 'stats') h += `<div id="statsBox">${statsHtml()}</div>`;
+  else h += settingsHtml();
+  h += `<button class="btn" data-act="close">Close</button>`;
+  openSheet(h, 'menu');
+}
+function statsHtml() {
+  const rows = [
+    ['Cash earned this run', money(state.runEarned)], ['All-time earnings', money(state.allTimeEarned)],
+    ['Income', money(cache.cps) + '/s'], ['Per tap', money(cache.tap)],
+    ['Taps (run / all-time)', `${fmt(state.taps)} / ${fmt(state.stats.allTaps)}`], ['Crew members', fmt(totalCrew())],
+    ['Heists won / busted', `${fmt(state.stats.heistWins)} / ${fmt(state.stats.heistFails)}`], ['Best heist score', money(state.stats.bestHeist)],
+    ['Lucky drops grabbed', fmt(state.stats.events)], ['Phone deals won / lost', `${fmt(state.stats.dealsWon)} / ${fmt(state.stats.dealsLost)}`],
+    ['Cars owned', `${carsOwned()} / ${CARS.length}`], ['Upgrades owned', `${state.upgrades.length} / ${UPGRADES.length}`],
+    ['Times skipped town', fmt(state.prestiges)], ['Street Cred (unspent / total)', `★${fmt(state.cred)} / ★${fmt(state.credTotal)}`],
+    ['Businesses owned', `${fmt(totalBiz())} · ${state.managers.length}/${BIZ.length} managers`], ['Districts controlled', `${districtsOwned()} / ${DISTRICTS.length}`],
+    ['Wanted level', `${stars()}★ (${Math.floor(state.heat)}% heat)`], ['Raids (escaped)', `${fmt(state.stats.raids)} (${fmt(state.stats.raidsEscaped)})`],
+    ['Contracts done', fmt(state.stats.missionsDone)], ['Daily streak', `${state.daily.streak} day${state.daily.streak === 1 ? '' : 's'}`],
+    ['Casino loot', money(state.stats.casinoLoot || 0)],
+    ['Achievement bonus', '+' + state.achievements.length + '%'], ['This run', fmtTime((now() - state.runStart) / 1000)],
+    ['Total play time', fmtTime(state.stats.playTime)],
+  ];
+  return rows.map(([k, v]) => `<div class="stat-row"><span>${k}</span><b>${v}</b></div>`).join('');
+}
+function settingsHtml() {
+  const tg = (key, label) => `<button class="toggle-row" data-act="toggle" data-key="${key}"><span>${label}</span><span class="sw ${state.settings[key] ? 'on' : ''}"></span></button>`;
+  return tg('sound', '🔊 Sound effects') + tg('vibrate', '📳 Vibration') + tg('particles', '💵 Money particles') + tg('sci', '🔬 Scientific notation') +
+    `<div class="row2"><button class="btn" data-act="saveNow">💾 Save now</button><button class="btn" data-act="export">📤 Export</button></div>
+     <div class="row2"><button class="btn" data-act="import">📥 Import</button><button class="btn danger" data-act="reset">🗑️ Reset</button></div>
+     ${hasBackup() ? '<button class="btn" data-act="restoreBackup">⏪ Restore save from before the update</button>' : ''}
+     <p class="tiny center">Sunset Heat v${VERSION}. An original game. Port Solara and everyone in it are fictional. Your progress saves on this device automatically; use Export to back it up or move it.</p>`;
+}
+function hasBackup() { try { return !!localStorage.getItem(BACKUP_KEY); } catch (e) { return false; } }
+function restoreBackup() {
+  try {
+    const raw = localStorage.getItem(BACKUP_KEY); if (!raw) return;
+    state = mergeState(JSON.parse(raw)); state.lastSeen = now(); lastTick = now();
+    recomputeMods(); sanitizeTimes(); rebuildAll(); save(); closeSheet(); toast('⏪ Restored your save from before the update.', 'gold');
+  } catch (e) { toast('Couldn’t restore the backup.', 'bad'); }
+}
+function encodeSave() { const bytes = new TextEncoder().encode(JSON.stringify(state)); let bin = ''; for (const b of bytes) bin += String.fromCharCode(b); return 'SH1:' + btoa(bin); }
+function decodeSave(str) { str = str.trim(); if (str.startsWith('SH1:')) str = str.slice(4); const bin = atob(str); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); }
+function showExport() {
+  save();
+  openSheet(`<h2>📤 Export save</h2><p>Copy this code somewhere safe. Paste it into Import on any device to load your progress.</p>
+    <textarea id="exportBox" readonly>${esc(encodeSave())}</textarea>
+    <button class="btn pri" data-act="copyExport">Copy code</button><button class="btn" data-act="menuTab" data-tab="set">Back</button>`, 'export');
+}
+function showImport() {
+  openSheet(`<h2>📥 Import save</h2><p>Paste a save code below. This replaces your current progress.</p>
+    <textarea id="importBox" placeholder="SH1:..."></textarea>
+    <button class="btn pri" data-act="doImport">Load save</button><button class="btn" data-act="menuTab" data-tab="set">Back</button>`, 'import');
+}
+function doImport() {
+  try {
+    const s = mergeState(decodeSave($('#importBox').value));
+    state = s; state.lastSeen = now(); lastTick = now();
+    recomputeMods(); sanitizeTimes();
+    rebuildAll(); save(); closeSheet(); toast('✅ Save loaded. Welcome back.', 'gold');
+  } catch (e) { toast('That code didn’t work. Check you copied all of it.', 'bad'); }
+}
+function hardReset() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  state = defaultState(); lastTick = now();
+  if (drop) { drop.el.remove(); drop = null; }
+  rebuildAll(); closeSheet(); setTab('street'); save();
+  setTimeout(showIntro, 300);
+}
+
+// ---------- UI: building ----------
+const crewEls = {}, heistEls = {}, carEls = {}, perkEls = {};
+let currentTab = 'street', upsKey = '';
+
+function buildScene() {
+  let h = '';
+  for (let i = 0; i < 42; i++) h += `<i class="star" style="left:${rand(0, 100).toFixed(1)}%;top:${rand(0, 100).toFixed(1)}%;animation-delay:${rand(0, 3).toFixed(2)}s;transform:scale(${rand(.5, 1.5).toFixed(2)})"></i>`;
+  $('#stars').innerHTML = h;
+  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let x = -4, svg = '';
+  while (x < 404) {
+    const w = 12 + r() * 26, bh = 22 + r() * 72, y = 100 - bh;
+    svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${bh.toFixed(1)}" fill="#22073a"/>`;
+    if (r() < .25) svg += `<rect x="${(x + w / 2 - .6).toFixed(1)}" y="${(y - 8).toFixed(1)}" width="1.2" height="8" fill="#22073a"/><circle cx="${(x + w / 2).toFixed(1)}" cy="${(y - 8).toFixed(1)}" r="1.3" fill="#ff3b5c"/>`;
+    if (r() < .3) svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="1.2" fill="#ff6ec7" opacity=".8"/>`;
+    for (let wy = y + 5; wy < 97; wy += 7) for (let wx = x + 3; wx < x + w - 3; wx += 5.5) if (r() < .26) svg += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="2.4" height="3" fill="${r() < .75 ? '#ffd23f' : '#2de2e6'}" opacity=".75"/>`;
+    x += w + r() * 2.5;
+  }
+  $('#skyline').innerHTML = svg;
+}
+function buildCrew() {
+  const wrap = $('#crewList'); wrap.innerHTML = '';
+  CREW.forEach(c => {
+    const el = document.createElement('div'); el.className = 'card crew-card';
+    el.innerHTML = `<div class="ic"></div><div class="crew-info"><div class="crew-name"><span class="nm"></span><span class="owned"></span></div><div class="crew-sub desc"></div><div class="crew-sub stat"></div></div><button class="buy" data-act="buyCrew" data-id="${c.id}"><span class="bc"></span><span class="bq"></span></button>`;
+    wrap.appendChild(el);
+    crewEls[c.id] = { el, ic: $('.ic', el), nm: $('.nm', el), owned: $('.owned', el), desc: $('.desc', el), stat: $('.stat', el), btn: $('.buy', el), bc: $('.bc', el), bq: $('.bq', el) };
+  });
+}
+function buildHeists() {
+  const wrap = $('#heistList'); wrap.innerHTML = '';
+  HEISTS.forEach(h => {
+    const el = document.createElement('div'); el.className = 'card heist-card';
+    el.innerHTML = `<div class="hrow"><div class="ic big">${h.icon}</div><div class="hinfo"><div class="hname">${esc(h.name)}</div><div class="mstars"></div><div class="hdesc">${esc(h.desc)}</div></div></div>
+      <div class="reqs"></div>
+      <div class="hstats"><span class="s-pay"></span><span class="s-ch"></span><span class="s-t"></span></div>
+      <div class="hbar" data-id="${h.id}"><div class="fill"></div><div class="htext"></div></div>
+      <button class="hbtn" data-act="heist" data-id="${h.id}"></button>`;
+    wrap.appendChild(el);
+    heistEls[h.id] = { el, stars: $('.mstars', el), reqs: $('.reqs', el), pay: $('.s-pay', el), ch: $('.s-ch', el), t: $('.s-t', el), bar: $('.hbar', el), fill: $('.fill', el), text: $('.htext', el), btn: $('.hbtn', el) };
+  });
+}
+function buildGarage() {
+  const wrap = $('#carList'); wrap.innerHTML = '';
+  CARS.forEach(c => {
+    const el = document.createElement('div'); el.className = 'card car-card';
+    el.innerHTML = `<div class="crow"><div class="car-show"><div class="car-emoji">${c.icon}</div></div>
+      <div class="hinfo"><div class="hname"></div><div class="pips"></div><div class="hdesc"></div><div class="effect"></div></div></div>
+      <button class="buy wide" data-act="car" data-id="${c.id}"></button>`;
+    wrap.appendChild(el);
+    carEls[c.id] = { el, name: $('.hname', el), pips: $('.pips', el), desc: $('.hdesc', el), eff: $('.effect', el), btn: $('.buy', el) };
+  });
+}
+function buildPerks() {
+  const wrap = $('#perkList'); wrap.innerHTML = '';
+  PERKS.forEach(p => {
+    const el = document.createElement('button'); el.className = 'card perk'; el.dataset.act = 'perk'; el.dataset.id = p.id;
+    el.innerHTML = `<div class="ic">${p.icon}</div><div class="hinfo"><div class="hname">${esc(p.name)}</div><div class="pdesc">${esc(p.desc)}</div></div><div class="pcost"></div>`;
+    wrap.appendChild(el);
+    perkEls[p.id] = { el, cost: $('.pcost', el) };
+  });
+}
+function rebuildAll() {
+  recomputeMods(); upsKey = '';
+  buildCrew(); buildHeists(); buildGarage(); buildPerks(); buildBiz(); buildMap(); setBuyAmtUI(); ensureMissions(); drawCases(); checkGates(true);
+  updateUI(); updateTop();
+}
+function setBuyAmtUI() { $$('#buyAmt button, #bizAmt button').forEach(b => b.classList.toggle('on', String(state.buyAmt) === b.dataset.n)); }
+function setTab(t) {
+  currentTab = t;
+  $$('.tab').forEach(b => { b.classList.toggle('active', b.dataset.tab === t); if (b.dataset.tab === t) b.classList.remove('nudge'); });
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + t));
+  updateUI();
+}
+
+// ---------- UI: updating ----------
+function updateTop() {
+  setText($('#cash'), money(state.cash));
+  const c = $('#cps');
+  setText(c, `${money(incomeRate())}/s${cache.cps > cache.cpsNoBuff * 1.01 ? ' 🔥' : ''}`);
+  c.classList.toggle('hot', cache.cps > cache.cpsNoBuff * 1.01);
+  const pb = $('#phoneBadge');
+  pb.classList.toggle('hide', !state.unread);
+  setText(pb, state.unread > 9 ? '9+' : state.unread);
+}
+function updateUI() {
+  updateStreet(); updateBadges(); updateHeatUI();
+  if (currentTab === 'empire') updateEmpire();
+  else if (currentTab === 'crew') { updateUps(); updateCrew(); }
+  else if (currentTab === 'heists') updateHeists();
+  else if (currentTab === 'garage') updateGarage();
+  else if (currentTab === 'legend') updateLegend();
+  updateSheetLive();
+}
+function updateStreet() {
+  setText($('#rank'), rankName());
+  setText($('#tapPower'), state.stats.allTaps < 10 ? 'TAP THE SUN TO HUSTLE' : `+${money(cache.tap)} per tap`);
+  const t = now();
+  const active = state.buffs.filter(b => b.end > t);
+  setHTML($('#buffs'), active.map(b => `<span class="buff">${b.icon} ${esc(b.name)} ×${b.mult} · ${Math.ceil((b.end - t) / 1000)}s</span>`).join('') + (state.luckyHeist ? '<span class="buff lucky">🍀 Next heist can’t fail</span>' : ''));
+  setText($('#landmarks'), PROJECTS.filter(p => ownedUps.has(p[0])).map(p => p[2]).join(' '));
+  $('#btnX2').classList.toggle('gone', hasBuff('ad2') || state.allTimeEarned < 250);
+  $('#sun').classList.toggle('rush', active.some(b => b.id === 'rush'));
+
+  // chip A: heists
+  const A = $('#chipA');
+  const ready = HEISTS.filter(h => heistReady(h.id)).length;
+  const running = Object.keys(state.heists).length;
+  const anyUnlocked = HEISTS.some(heistUnlocked);
+  if (ready) { A.className = 'chip hot'; A.dataset.act = 'collectAll'; setHTML(A, `<span class="ci">💰</span><span><b>Collect ${ready} heist${ready > 1 ? 's' : ''}</b><br>Tap to cash out</span>`); }
+  else if (running) {
+    const next = Math.min(...Object.values(state.heists).map(r => r.end));
+    A.className = 'chip'; A.dataset.act = 'goto'; A.dataset.tab = 'heists';
+    setHTML(A, `<span class="ci">⏱️</span><span><b>${running} heist${running > 1 ? 's' : ''} running</b><br>Next back in ${fmtTime((next - t) / 1000)}</span>`);
+  } else if (anyUnlocked) { A.className = 'chip hot'; A.dataset.act = 'goto'; A.dataset.tab = 'heists'; setHTML(A, `<span class="ci">▶️</span><span><b>Start a heist</b><br>Your crew is ready</span>`); }
+  else { A.className = 'chip'; A.dataset.act = 'goto'; A.dataset.tab = 'crew'; setHTML(A, `<span class="ci">🔒</span><span><b>Heists locked</b><br>Hire a Lookout to start</span>`); }
+
+  // chip B: next goal
+  const B = $('#chipB'); const g = nextGoal();
+  B.className = 'chip'; B.dataset.act = 'goto'; B.dataset.tab = g.tab;
+  setHTML(B, `<span class="ci">${g.icon}</span><span>${g.html}</span>`);
+}
+function nextGoal() {
+  const gain = credGain();
+  if (isOpen('legend') && gain >= 1 && state.prestiges === 0) return { icon: '⭐', tab: 'legend', html: `<b>Skip town ready</b><br>+${fmt(gain)} ★ waiting` };
+  const affUp = availableUps().find(u => state.cash >= u.cost);
+  if (affUp) return { icon: affUp.icon, tab: 'crew', html: `<b>Upgrade ready</b><br>${esc(affUp.name)}` };
+  if (isOpen('empire') && !totalBiz() && state.stats.allTaps >= 15) return { icon: '🌮', tab: 'empire', html: `<b>Open a Taco Stand</b><br>Passive cash · $4` };
+  const mgrB = BIZ.find(b => state.biz[b.id] > 0 && !state.managers.includes(b.id) && state.cash >= b.mgr);
+  if (mgrB) return { icon: '🤖', tab: 'empire', html: `<b>Hire a manager</b><br>${esc(mgrB.name)}` };
+  const ndg = nextDistrict();
+  if (isOpen('turf') && ndg && canTakeover(ndg)) return { icon: ndg.icon, tab: 'empire', html: `<b>Take over turf</b><br>${esc(ndg.name)}` };
+  for (let i = 0; i < CREW.length; i++) {
+    const c = CREW[i];
+    if (crewVisible(i) && !(state.crew[c.id] > 0)) return { icon: c.icon, tab: 'crew', html: `<b>Hire a ${esc(c.name)}</b><br>${money(crewCost(c, 0, 1))}` };
+  }
+  const lockedH = HEISTS.find(h => !heistUnlocked(h));
+  if (lockedH) {
+    const [id, n] = Object.entries(lockedH.req).find(([id, n]) => (state.crew[id] || 0) < n);
+    const c = CREW_BY_ID[id];
+    return { icon: lockedH.icon, tab: 'crew', html: `<b>Unlock ${esc(lockedH.name)}</b><br>${n - (state.crew[id] || 0)} more ${esc(c.plural)}` };
+  }
+  const car = CARS.find(c => (state.cars[c.id] || 0) < CAR_MAX);
+  if (car && isOpen('garage')) return { icon: '🏎️', tab: 'garage', html: `<b>Next ride</b><br>${money(carCost(car))}` };
+  return { icon: '⭐', tab: 'legend', html: `<b>Become a legend</b><br>Skip town for ★` };
+}
+function updateBadges() {
+  const ups = availableUps();
+  const dot = (tab, on, txt = '') => { const d = $(`.tab[data-tab="${tab}"] .dot`); d.classList.toggle('on', !!on); setText(d, txt); };
+  const newCrew = CREW.some((c, i) => crewVisible(i) && !(state.crew[c.id] > 0) && state.cash >= crewCost(c, 0, 1));
+  dot('crew', newCrew || ups.some(u => state.cash >= u.cost));
+  const ready = HEISTS.filter(h => heistReady(h.id)).length;
+  const idle = HEISTS.some(h => heistUnlocked(h) && !state.heists[h.id]);
+  dot('heists', ready || idle, ready ? String(ready) : '');
+  const nd = nextDistrict();
+  dot('empire', BIZ.some((b, i) => bizVisible(i) && (state.biz[b.id] || 0) > 0 && !state.managers.includes(b.id) && state.cash >= b.mgr) || BIZ.some((b, i) => bizVisible(i) && !(state.biz[b.id] > 0) && state.cash >= bizCost(b, 1)) || (isOpen('turf') && !!nd && canTakeover(nd)) || BIZ.some(b => state.biz[b.id] > 0 && !state.bizRun[b.id] && !state.managers.includes(b.id)));
+  dot('garage', CARS.some(c => (state.cars[c.id] || 0) < CAR_MAX && (state.cars[c.id] > 0 || state.runEarned >= c.base * .25) && state.cash >= carCost(c)));
+  dot('legend', PERKS.some(p => !state.perks.includes(p.id) && state.cred >= p.cost) || (state.prestiges === 0 && credGain() >= 1));
+}
+function updateUps() {
+  const list = availableUps();
+  const key = list.map(u => u.id).join(',') + (state.settings.sci ? 's' : '');
+  const wrap = $('#ups');
+  if (key !== upsKey) {
+    upsKey = key;
+    wrap.innerHTML = list.length
+      ? list.map(u => `<button class="up" data-act="up" data-id="${u.id}" title="${esc(u.name)}"><span class="ui">${u.icon}</span>${u.mark ? `<span class="mk">${u.mark}</span>` : ''}<span class="uc">${money(u.cost)}</span></button>`).join('')
+      : `<div class="empty">No upgrades right now. Hire more crew and pull heists to unlock some.</div>`;
+  }
+  let anyAff = false;
+  $$('.up', wrap).forEach(b => { const aff = state.cash >= UP_BY_ID[b.dataset.id].cost; anyAff = anyAff || aff; b.classList.toggle('off', !aff); });
+  $('#btnBuyAll').classList.toggle('hide', !anyAff);
+}
+function updateCrew() {
+  let lockedShown = false;
+  setText($('#crewSummary'), `${fmt(totalCrew())} hired`);
+  CREW.forEach((c, i) => {
+    const E = crewEls[c.id];
+    if (!crewVisible(i)) {
+      if (lockedShown) { E.el.style.display = 'none'; return; }
+      lockedShown = true;
+      E.el.style.display = ''; E.el.classList.add('locked');
+      setText(E.ic, '❔'); setText(E.nm, '???'); setText(E.owned, ''); setText(E.desc, 'New talent is out there somewhere.');
+      setText(E.stat, `Shows up around ${money(c.base * 0.5)} earned`);
+      E.btn.style.visibility = 'hidden';
+      return;
+    }
+    E.el.style.display = ''; E.el.classList.remove('locked'); E.btn.style.visibility = '';
+    setText(E.ic, c.icon); setText(E.nm, c.name); setText(E.desc, c.desc);
+    const owned = state.crew[c.id] || 0;
+    setText(E.owned, fmt(owned));
+    const unit = crewUnitCps(c) * cache.gm, total = unit * owned;
+    setText(E.stat, owned ? `${money(unit)}/s each · ${money(total)}/s total (${cache.cpsNoBuff ? Math.round(total / cache.cpsNoBuff * 100) : 0}%)` : `Earns ${money(unit)}/s each`);
+    let n = state.buyAmt === 'max' ? Math.max(1, maxAffordable(c)) : state.buyAmt;
+    const cost = crewCost(c, owned, n);
+    setText(E.bc, money(cost)); setText(E.bq, `Hire ×${fmt(n)}`);
+    E.btn.classList.toggle('off', state.cash < cost);
+  });
+}
+function updateHeists() {
+  const t = now(); let lockedShown = false, readyCount = 0;
+  HEISTS.forEach(h => {
+    const E = heistEls[h.id]; const unlocked = heistUnlocked(h); const run = state.heists[h.id];
+    if (!unlocked && !run) { if (lockedShown) { E.el.style.display = 'none'; return; } lockedShown = true; }
+    E.el.style.display = ''; E.el.classList.toggle('locked', !unlocked && !run);
+    const ms = heistMastery(h), wins = state.heistWins[h.id] || 0, next = MASTERY[ms];
+    setHTML(E.stars, '★'.repeat(ms) + `<span class="off">${'★'.repeat(5 - ms)}</span><span class="mtxt"> ${fmt(wins)} win${wins === 1 ? '' : 's'}${next ? ` · next ★ at ${next}` : ' · mastered'}</span>`);
+    if (!unlocked && !run) {
+      setHTML(E.reqs, Object.entries(h.req).map(([id, n]) => { const c = CREW_BY_ID[id], have = state.crew[id] || 0; return `<span class="req ${have >= n ? 'ok' : ''}">${c.icon} ${fmt(Math.min(have, n))}/${n} ${esc(n > 1 ? c.plural : c.name)}</span>`; }).join(''));
+      E.reqs.style.display = '';
+    } else E.reqs.style.display = 'none';
+    setText(E.pay, `💵 ${money(heistPayout(h))}`);
+    setText(E.ch, `🎯 ${Math.round(heistChance(h) * 100)}%`);
+    setText(E.t, `⏱️ ${fmtTime(heistDuration(h))}`);
+    if (run) {
+      const ready = t >= run.end;
+      E.bar.style.display = '';
+      E.fill.style.width = (ready ? 100 : Math.min(100, Math.max(0, (1 - (run.end - t) / run.dur) * 100))).toFixed(1) + '%';
+      setText(E.text, ready ? '✅ Crew’s back. Collect the score!' : `${fmtTime((run.end - t) / 1000)} left · tap here to floor it 🏎️`);
+      E.btn.style.display = ready ? '' : 'none';
+      if (ready) { readyCount++; E.btn.className = 'hbtn collect'; E.btn.disabled = false; setText(E.btn, 'Collect 💰'); }
+    } else {
+      E.bar.style.display = 'none'; E.btn.style.display = '';
+      E.btn.className = 'hbtn'; E.btn.disabled = !unlocked;
+      setText(E.btn, unlocked ? 'Start heist ▶' : 'Need more crew');
+    }
+  });
+  const ca = $('#btnCollectAll');
+  ca.classList.toggle('hide', readyCount < 2);
+  setText(ca, `Collect all ${readyCount} 💰`);
+}
+function updateGarage() {
+  CARS.forEach(c => {
+    const E = carEls[c.id]; const lv = state.cars[c.id] || 0;
+    const known = lv > 0 || state.runEarned >= c.base * 0.25;
+    E.el.classList.toggle('locked', !known);
+    E.el.classList.toggle('maxed', lv >= CAR_MAX);
+    setText(E.name, known ? c.name : '???');
+    setText(E.desc, known ? c.desc : `Shows up around ${money(c.base * 0.25)} earned`);
+    setHTML(E.pips, Array.from({ length: CAR_MAX }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join(''));
+    setText(E.eff, lv ? EFFECT_TEXT[c.eff](c.amt * lv) + (lv < CAR_MAX ? `  →  ${pctS(c.amt * (lv + 1))}` : '') : `${EFFECT_TEXT[c.eff](c.amt)} at Lv 1`);
+    if (lv >= CAR_MAX) { E.btn.disabled = true; E.btn.classList.add('off'); setText(E.btn, 'MAXED OUT ✓'); }
+    else {
+      const cost = carCost(c);
+      E.btn.disabled = !known;
+      setText(E.btn, known ? `${lv ? `Tune up to Lv ${lv + 1}` : 'Buy it'} · ${money(cost)}` : 'Locked');
+      E.btn.classList.toggle('off', !known || state.cash < cost);
+    }
+  });
+}
+function updateLegend() {
+  const gain = credGain(), total = credFor(state.allTimeEarned);
+  const nextAt = Math.pow(total + 1, 3) * CRED_DIV, prevAt = Math.pow(total, 3) * CRED_DIV;
+  setText($('#lgCred'), `★ ${fmt(state.cred)}`);
+  setHTML($('#lgBonus'), `Unspent Cred boosts all income by <b>+${pctS(mods.credPct * state.cred)}</b> (${pctS(mods.credPct)} each)`);
+  setHTML($('#lgGain'), gain >= 1 ? `Skip town now for <b>+${fmt(gain)} ★</b>` : `Earn <b>${money(nextAt)}</b> all-time for your next ★`);
+  $('#lgBar').style.width = Math.max(0, Math.min(100, (state.allTimeEarned - prevAt) / (nextAt - prevAt) * 100)).toFixed(1) + '%';
+  setText($('#lgNext'), `All-time: ${money(state.allTimeEarned)} · next ★ at ${money(nextAt)}`);
+  $('#btnSkip').disabled = gain < 1;
+  PERKS.forEach(p => {
+    const E = perkEls[p.id], owned = state.perks.includes(p.id);
+    E.el.classList.toggle('owned', owned);
+    E.el.classList.toggle('cant', !owned && state.cred < p.cost);
+    setText(E.cost, owned ? '✓' : `★ ${fmt(p.cost)}`);
+  });
+}
+function updateSheetLive() {
+  if (!sheetMode) return;
+  $$('#sheet [data-end]').forEach(el => setText(el, fmtTime((+el.dataset.end - now()) / 1000)));
+  if (sheetMode === 'menu' && menuTab === 'stats') { const sb = $('#statsBox'); if (sb) setHTML(sb, statsHtml()); }
+}
+
+// ---------- news ticker ----------
+function nextHeadline() {
+  const pool = [];
+  NEWS.forEach(g => { if (state.runEarned >= g.at || state.allTimeEarned >= g.at * 100) pool.push(...g.list); });
+  if (cache.cpsNoBuff > 100) pool.push(`Rumor says one crew makes ${money(cache.cpsNoBuff)} a second. Police: “That seems like a lot.”`);
+  if (totalCrew() > 25) pool.push(`Census confused after ${fmt(totalCrew())} residents list their job as “consultant.”`);
+  if (state.prestiges > 0) pool.push('Mysterious newcomer looks “weirdly familiar,” say locals.');
+  if (carsOwned() > 2) pool.push('Neighbors complain about “an absurd number of very loud cars” in one driveway.');
+  return pick(pool);
+}
+function startTicker() {
+  const el = $('#tickerText'), track = el.parentElement;
+  const run = () => {
+    const w = track.offsetWidth;
+    if (!w) { setTimeout(run, 800); return; }
+    el.textContent = nextHeadline();
+    el.style.setProperty('--w', w + 'px');
+    el.style.animation = 'none'; void el.offsetWidth;
+    el.style.animation = `ticker ${((w + el.offsetWidth) / 60).toFixed(1)}s linear 1 forwards`;
+  };
+  el.addEventListener('animationend', run);
+  run();
+}
+
+// ---------- input ----------
+function onTap(e) {
+  if (e.preventDefault) e.preventDefault();
+  const p = tapEarn();
+  floatText(e.clientX, e.clientY - 24, '+' + money(p));
+  bills(e.clientX, e.clientY, hasBuff('rush') ? 3 : 1);
+  const sun = $('#sun');
+  sun.classList.remove('pressed'); void sun.offsetWidth; sun.classList.add('pressed');
+  clearTimeout(onTap._t); onTap._t = setTimeout(() => sun.classList.remove('pressed'), 90);
+  if (sun.querySelectorAll('.sun-ring').length < 3) { const r = document.createElement('div'); r.className = 'sun-ring'; sun.appendChild(r); setTimeout(() => r.remove(), 520); }
+  sfx('tap'); buzz(5);
+  updateTop();
+}
+function onBoost(e) {
+  const bar = e.target.closest('.hbar'); if (!bar) return;
+  const id = bar.dataset.id, r = state.heists[id]; if (!r) return;
+  const t = now();
+  if (t >= r.end) { collectHeist(id, false); updateUI(); return; }
+  const cut = Math.max(250, r.dur * 0.006);
+  r.end = Math.max(t, r.end - cut);
+  floatText(e.clientX, e.clientY - 16, `🏎️ −${(cut / 1000).toFixed(cut < 10000 ? 1 : 0)}s`, 'small');
+  sfx('tap'); buzz(4);
+  updateHeists();
+}
+function onAction(e) {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case 'buyCrew': buyCrew(id, b); break;
+    case 'up': showUpgrade(id); break;
+    case 'buyUp': if (buyUpgrade(id)) { closeSheet(); toast(`${UP_BY_ID[id].icon} <b>${esc(UP_BY_ID[id].name)}</b> bought`); } updateUI(); break;
+    case 'buyAllUps': buyAllUps(); break;
+    case 'heist': heistAction(id); break;
+    case 'collectAll': collectAll(); break;
+    case 'car': buyCar(id, b); break;
+    case 'perk': showPerk(id); break;
+    case 'buyPerk': buyPerk(id); break;
+    case 'skip': confirmSkip(); break;
+    case 'doSkip': closeSheet(); skipTown(); break;
+    case 'close': closeSheet(); break;
+    case 'goto': setTab(b.dataset.tab); break;
+    case 'menuTab': menuTab = b.dataset.tab; renderMenu(); break;
+    case 'achInfo': { const a = ACH.find(x => x.id === id), got = state.achievements.includes(id); setHTML($('#achInfo'), `${a.icon} <b>${esc(a.name)}</b> ${got ? '✅' : '🔒'}<br>${esc(descOf(a))}`); break; }
+    case 'toggle': state.settings[b.dataset.key] = !state.settings[b.dataset.key]; upsKey = ''; renderMenu(); save(); break;
+    case 'saveNow': save(); toast('💾 Saved'); break;
+    case 'export': showExport(); break;
+    case 'copyExport': { const ta = $('#exportBox'); ta.select(); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => toast('📋 Copied!')).catch(() => { try { document.execCommand('copy'); toast('📋 Copied!'); } catch (err) { toast('Select the code and copy it manually.'); } }); break; }
+    case 'import': showImport(); break;
+    case 'doImport': doImport(); break;
+    case 'reset': openSheet(`<div class="bigicon">🗑️</div><h2 class="center">Reset everything?</h2><p class="center">This wipes all progress: cash, crew, cars, Cred, perks and achievements. There’s no undo.</p><button class="btn danger" data-act="doReset">Yes, wipe it all</button><button class="btn" data-act="menuTab" data-tab="set">Cancel</button>`, 'reset'); break;
+    case 'doReset': hardReset(); break;
+    case 'dealYes': acceptDeal(); break;
+    case 'dealNo': declineDeal(); break;
+    case 'freebie': claimFreebie(); break;
+    case 'restoreBackup': restoreBackup(); break;
+    case 'buyBiz': buyBiz(id, b); break;
+    case 'hireMgr': hireManager(id, b); break;
+    case 'runBiz': runBiz(id); break;
+    case 'district': showDistrict(id); break;
+    case 'takeover': startTakeover(id); break;
+    case 'wanted': showWanted(); break;
+    case 'bribe': bribe(); break;
+    case 'laylow': layLow(); break;
+    case 'raidPay': resolveRaid('pay'); break;
+    case 'raidRun': resolveRaid('run'); break;
+    case 'jobs': showJobs(); break;
+    case 'daily': claimDaily(); break;
+    case 'claimJob': claimMission(+id); break;
+    case 'swapJob': swapMission(+id); break;
+    case 'czVault': vaultTap(); break;
+    case 'czCase': caseStart(); break;
+    case 'czPick': casePick(+id); break;
+    case 'czMore': rewardSpot(() => { state.casino.tries = CZ_MAX; state.casino.at = now(); sfx('ach'); updateCasino(); save(); }); break;
+    case 'x2': if (hasBuff('ad2')) { toast('Double cash is already running'); break; } rewardSpot(() => { addBuff('ad2', 'income', 2, 120, 'Double cash', '💰'); addBuff('ad2t', 'tap', 2, 120, 'Double taps', '👆'); sfx('ach'); updateUI(); save(); }); break;
+    case 'off2': rewardSpot(() => { earn(+b.dataset.v); closeSheet(); sfx('ach'); updateUI(); save(); }); break;
+  }
+}
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const canFull = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+function toggleFull() {
+  try {
+    if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const el = document.documentElement; const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => toast('Full screen isn’t allowed here. Try adding the game to your home screen.')); }
+  } catch (e) { toast('Full screen isn’t supported in this browser.'); }
+}
+function bindEvents() {
+  document.addEventListener('pointerdown', unlockAudio, true);
+  document.addEventListener('keydown', unlockAudio, true);
+  $('#sun').addEventListener('pointerdown', onTap);
+  document.addEventListener('keydown', e => {
+    if (e.code !== 'Space' || currentTab !== 'street' || sheetOpen() || e.repeat) return;
+    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+    e.preventDefault();
+    const r = $('#sun').getBoundingClientRect();
+    onTap({ clientX: r.left + r.width / 2 + rand(-40, 40), clientY: r.top + r.height / 2 + rand(-40, 40) });
+  });
+  $('#tabbar').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) setTab(b.dataset.tab); });
+  $('#btnPhone').addEventListener('click', openPhone);
+  $('#btnMenu').addEventListener('click', () => openMenu());
+  $('#btnFull').addEventListener('click', toggleFull);
+  $('#sheetWrap .backdrop').addEventListener('click', closeSheet);
+  $('#buyAmt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.buyAmt = b.dataset.n === 'max' ? 'max' : +b.dataset.n; setBuyAmtUI(); updateCrew(); });
+  $('#heistList').addEventListener('pointerdown', onBoost);
+  $('#empSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setEmpSub(b.dataset.sub); });
+  $('#bizAmt').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.buyAmt = b.dataset.n === 'max' ? 'max' : +b.dataset.n; setBuyAmtUI(); updateBiz(); });
+
+  document.addEventListener('click', onAction);
+  $('#app').addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+  window.addEventListener('pagehide', save);
+}
+
+// ---------- boot ----------
+let lastUi = 0;
+function frame(ts) {
+  updateTop();
+  if (ts - lastUi > 200) { lastUi = ts; updateUI(); }
+  requestAnimationFrame(frame);
+}
+function init() {
+  load();
+  recomputeMods();
+  sanitizeTimes();
+  buildScene(); buildCrew(); buildHeists(); buildGarage(); buildPerks(); buildBiz(); buildMap(); bindEvents(); setBuyAmtUI();
+  ensureMissions(); drawCases(); checkGates(true);
+  const away = (now() - (state.lastSeen || now())) / 1000;
+  lastTick = now();
+  if (state.seenIntro && away > 30) handleOffline(away);
+  if (!state.nextEventAt || state.nextEventAt < now() || state.nextEventAt > now() + 200000) scheduleEvent(25, 50);
+  if (state.nextDealAt && state.nextDealAt < now()) state.nextDealAt = now() + rand(30, 60) * 1000;
+  startTicker();
+  const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  if (!canFull() || standalone) $('#btnFull').classList.add('hide');
+  
+  updateUI(); updateTop();
+  if (!state.seenIntro) showIntro();
+  else if (!state.hints.v11) { state.hints.v11 = 1; setTimeout(() => toast('🆕 <b>Update!</b> New Empire tab (businesses, turf, a casino to rob), wanted level and 📋 daily rewards.', 'gold', () => setTab('empire')), 900); nudgeTab('empire'); }
+  setInterval(tick, 100);
+  requestAnimationFrame(frame);
+}
+init();
+</script>
+<script>
+// Pocket Arcade: "All games" button, only shown when the game is opened from the arcade
+if(location.hash==='#hub'){const go=()=>{try{dispatchEvent(new Event('pagehide'));}catch(e){}parent.postMessage('arcade-home','*');};
+const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','All games');b.onclick=e=>{e.stopPropagation();go();};b.className='icon-btn';b.textContent='🏠';document.querySelector('.topbar').prepend(b);
+}
+</script>
+</body>
+</html>
