@@ -391,7 +391,7 @@ let bg,bgK='',view=0,camX=0,camV=0,panX=0,truck=null,truckT=25,cloud=0;
 const biome=()=>Math.min(3,Math.floor(S.wood/3));
 const AMB=[0,['#d98a3a',.1],['#8a3320',.22],['#16234e',.5]];
 // windows stay lit in the evening and at night
-const LW={};function litWin(k,a){const id=k+a[0],im=TI[k];if(LW[id])return LW[id];if(!im.width)return im;const v=document.createElement('canvas');v.width=im.width;v.height=im.height;const g=v.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const o=g.getImageData(0,0,v.width,v.height).data;g.drawImage(tint(k,a[0],a[1]),0,0);const d=g.getImageData(0,0,v.width,v.height),p=d.data;for(let i=0;i<p.length;i+=4)if(o[i]>236&&o[i+1]>210&&o[i]-o[i+2]>4&&o[i+3]>200){p[i]=255;p[i+1]=205;p[i+2]=104;}g.putImageData(d,0,0);return LW[id]=v;}
+const LW={};function litWin(k,a){const id=k+a[0],im=TI[k];if(LW[id])return LW[id];if(!im.width)return im;const v=document.createElement('canvas');v.width=im.width;v.height=im.height;const g=v.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const o=g.getImageData(0,0,v.width,v.height).data;g.drawImage(tint(k,a[0],a[1]),0,0);const d=g.getImageData(0,0,v.width,v.height),p=d.data;for(let i=0;i<p.length;i+=4)if(o[i]>218&&o[i+1]>194&&o[i]-o[i+2]>18&&o[i+3]>200){p[i]=255;p[i+1]=205;p[i+2]=104;}g.putImageData(d,0,0);return LW[id]=v;}
 const amb=k=>{const a=AMB[biome()];return a?(biome()>1&&/^b\d$/.test(k)?litWin(k,a):tint(k,a[0],a[1])):TI[k];};
 function backdrop(){
   const b=biome(),k=b+'|'+W+'x'+H+((TP['y'+b]||TP['y'+b+'fb']||TP.y0).ok?1:0);if(k===bgK)return;bgK=k;const d=Math.min(2,devicePixelRatio||1);bg=document.createElement('canvas');bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.scale(d,d);c.imageSmoothingQuality='high';
