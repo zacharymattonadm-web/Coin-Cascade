@@ -19,6 +19,8 @@ Thirteen phone games behind one start screen.
 | `planet.html` | Planet Popper: planet clicker |
 | `coin.html` | Coin Cascade: coin factory |
 | `sunset.html` | Sunset Drift: 3D drifting |
+| `raptor.html` | Raptor Alley: cartoon dinosaur shooter |
+| `glitch.html` | Glitch Brawl: cartoon brawler with 25 weapons |
 | `avalanche.html` | Avalanche Run: 3D snowmobile downhill |
 | `sniper.html` | Rooftop Sniper: missions, defend, trick shots |
 | `spellstorm.html` | Spellstorm: 3D magic sandbox |
