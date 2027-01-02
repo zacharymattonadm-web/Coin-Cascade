@@ -88,6 +88,12 @@ button:focus-visible,.sheet textarea:focus-visible{outline:3px solid var(--accen
 #acts small{display:block;font:800 13px/1.15 var(--body),sans-serif;margin-top:2px}
 #app.play #bst{display:none}
 #toast.up{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 104px)}
+
+@media(max-height:480px){#ov{padding:6px}#ov .sheet{max-height:100%;overflow-y:auto;padding-top:8px;padding-bottom:8px}#ov .sheet canvas{height:64px!important;width:auto!important}#ov .sheet h2{font-size:22px;margin:2px 0}#ov .sheet p{font-size:14px;margin:4px 0;line-height:1.25}#ov .sheet .btn:first-of-type{position:sticky;bottom:0}}
+#money{flex:0 0 auto!important;width:max-content;margin-right:auto;background:rgba(14,12,8,.88);border-radius:12px;padding:7px 12px 7px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#cash{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:38px;color:#ffe23d;-webkit-text-stroke:0;letter-spacing:.5px}
+#rate{background:none;padding:0;font-size:15px;color:#fff}
+#pill{top:0}
 </style>
 </head>
 <body>
@@ -117,7 +123,9 @@ function merge(d,p){
 }
 function fresh(){return{cash:0,earned:0,run:0,time:Date.now(),seen:false,boost:0,snd:true,vib:true,...structuredClone(C.defaults)};}
 function save(){S.time=Date.now();try{localStorage.setItem(C.key,JSON.stringify(S));}catch(e){}}
-function load(){S=fresh();try{const r=localStorage.getItem(C.key);if(r)S=merge(S,JSON.parse(r));}catch(e){}}
+// a good save is copied when the game opens; if the main save is ever damaged, the copy is used
+function load(){S=fresh();const K=C.key,ok=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object')throw 0;return merge(fresh(),o);};
+  try{const r=localStorage.getItem(K);if(!r)return;S=ok(r);localStorage.setItem(K+'.bak',r);}catch(e){try{const b=localStorage.getItem(K+'.bak');if(b)S=ok(b);}catch(x){S=fresh();}}}
 function earn(v){if(!(v>0))return 0;S.cash+=v;S.earned+=v;S.run+=v;return v;}
 function pay(c){if(S.cash<c)return false;S.cash-=c;return true;}
 
