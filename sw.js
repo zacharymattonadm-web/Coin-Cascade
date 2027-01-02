@@ -1,6 +1,6 @@
 // Pocket Arcade service worker: installable + playable offline.
 // Only touches its own caches, so other games on the same site keep theirs.
-const CACHE = 'pocket-arcade-v14';
+const CACHE = 'pocket-arcade-v15';
 const FILES = ['./', './index.html', './auction.html', './rust.html', './hook.html', './dig.html', './goalie.html', './timber.html', './critters.html', './planet.html', './coin.html', './sunset.html', './spellstorm.html', './manifest.webmanifest', './icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -11,7 +11,9 @@ self.addEventListener('activate', e => {
 // Network first (updates show up right away), cache when offline.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(res => {
+  const own = new URL(e.request.url).origin === location.origin;
+  // no-cache: always ask the site if there is a newer file, so updates show right away
+  e.respondWith((own ? fetch(e.request.url, { cache: 'no-cache' }) : fetch(e.request)).then(res => {
     if (res.ok && new URL(e.request.url).origin === location.origin) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))));
