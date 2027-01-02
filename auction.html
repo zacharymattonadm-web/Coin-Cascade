@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#17110c">
 <title>Lot Sharks</title>
@@ -110,6 +111,8 @@ html,body{font-weight:600;font-size:17px}
 .opt button{border-radius:3px}
 #toast{border-radius:3px;background:rgba(20,13,8,.94);color:#f1dfb8;font-size:17px;box-shadow:inset 0 0 0 1px rgba(232,207,155,.35)}
 #app.play #toast{bottom:92px}
+#money{flex:0 0 auto!important;width:max-content;margin-right:auto;background:rgba(20,12,6,.9);border-radius:6px;padding:6px 12px;box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#money #cash{color:#ffd95a;-webkit-text-stroke:0}#money #rate{background:none;padding:0;color:#fff}
 </style>
 </head>
 <body>
@@ -489,7 +492,9 @@ function bench(c){const u=lot.clean,q=u.q,r=benchR(),it=itemOf(q.id);c.fillStyle
 // shop picture is 780 x 1000, shelf boards at y 300/450/600, counter at 700
 let sk=.5,sy=0;const railY=()=>H-($('#acts').classList.contains('on')?108:30);
 function shop(c){
-  sk=Math.max(W/780,H/1000);sy=H-1000*sk;const sx=(W-780*sk)/2;c.fillStyle='#17110c';c.fillRect(0,0,W,H);if(IM.shop.width)c.drawImage(IM.shop,sx,sy,780*sk,1000*sk);
+  const wide=W*1000>H*780*1.12;sk=wide?H/665:Math.max(W/780,H/1000);sy=wide?-118*sk:H-1000*sk;const sx=(W-780*sk)/2;c.fillStyle='#17110c';c.fillRect(0,0,W,H);if(IM.shop.width){c.drawImage(IM.shop,sx,sy,780*sk,1000*sk);
+    // wide screens: mirror the picture on both sides so the shelves stay whole
+    if(sx>0)for(const q of[sx,sx+780*sk]){c.save();c.translate(q,sy);c.scale(-1,1);c.drawImage(IM.shop,q===sx?0:-780*sk,0,780*sk,1000*sk);c.restore();}}
   const n=shelfN(),q=i=>[sx+(82+(i%6)*123)*sk,sy+(600-150*(i/6|0))*sk];
   for(let i=0;i<Math.min(n,18);i++){const [x,y]=q(i),id=S.shelfI[i];if(id===undefined){c.fillStyle='rgba(232,207,155,.16)';c.fillRect(x-14*sk*2,y+4*sk,28*sk*2,7*sk);continue;}if(cust&&cust.i===i&&!cust.have&&cust.st!=='out')continue;item(c,id,x,y,108*sk);c.fillStyle=RC[itemOf(id).r];c.fillRect(x-28*sk,y+4*sk,56*sk,7*sk);}
   const cy=sy+735*sk,ry=railY();
