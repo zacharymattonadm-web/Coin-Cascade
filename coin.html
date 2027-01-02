@@ -107,6 +107,8 @@ textarea { width: 100%; height: 90px; border-radius: 10px; background: #0d0720; 
 #stage #upBtn,#stage.side #upBtn{top:calc(50% - 92px);bottom:auto}#stage #downBtn,#stage.side #downBtn{top:calc(50% + 34px);bottom:auto}
 @media(max-width:480px){#stage #upBtn{top:calc(50% - 134px)}#stage #downBtn{top:calc(50% - 8px)}#stage #dots{top:calc(50% - 42px)}}
 #stage .arrow.hide{display:flex;opacity:.22;pointer-events:none}#dots{right:calc(var(--sar) + 35px)!important}
+#goal{position:absolute;left:10px;top:30px;z-index:2;max-width:46%;min-height:48px;padding:6px 14px;border-radius:14px;overflow:hidden;background:#150a28;color:#fff;font-weight:800;font-size:14px;line-height:1.2;text-align:left;box-shadow:inset 0 0 0 1.5px rgba(255,210,90,.5)}#goal i,#rush i{position:absolute;left:0;top:0;bottom:0;width:0;background:#6a35c9}#goal span,#rush span{position:relative}#goal.done{background:#ffd25a;color:#3a2000;animation:pulse 1s infinite}#goal.done i{display:none}
+#rush{position:absolute;left:0;right:0;top:0;height:22px;z-index:1;background:#150a28;color:#ffe7a6;font-weight:800;font-size:13px;text-align:center;line-height:22px;overflow:hidden;pointer-events:none}#rush i{background:linear-gradient(90deg,#b36a00,#ffc12e)}#rush.on{color:#3a2000;box-shadow:0 0 30px 6px rgba(255,200,60,.8)}#rainBtn{top:86px!important}#app.wide #floorTag,#floorTag{top:auto!important;bottom:10px}#rush span{color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000,0 0 2px #000}
 </style>
 </head>
 <body>
@@ -121,6 +123,7 @@ textarea { width: 100%; height: 90px; border-radius: 10px; background: #0d0720; 
     <div id="stage">
       <canvas id="cv"></canvas>
       <button id="rainBtn" style="display:none"></button>
+      <button id="goal"><i></i><span></span></button><div id="rush"><i></i><span></span></div>
       <div id="floorTag"></div>
       <div id="dots"><i></i><i></i><i></i></div>
       <button class="arrow" id="upBtn"><b>▲</b><span></span></button>
@@ -195,7 +198,7 @@ function defaultState() {
     slots: [0, 0, 0, 0, 0, 0], unlocked: [1, 1, 1, 0, 0, 0], tray: [0, 0, 0, 0, 0, 0],
     goldLvl: 0, splitLvl: 0, rainLvl: 0, board: 0, boards: [1, 0, 0, 0, 0], boost: 0, ingots: 0, ingotsTotal: 0, perks: { start: 0, belt: 0, bubbles: 0, tray: 0, night: 0, lucky: 0 },
     stats: { minted: 0, landed: 0, manual: 0, best: 0, melts: 0, merges: 0, playSec: 0 },
-    settings: { vol: 1, vibe: true }, ema: 1, lastSeen: Date.now(), seenIntro: false, hints: {} };
+    settings: { vol: 1, vibe: true }, ema: 1, lastSeen: Date.now(), seenIntro: false, hints: {}, ep: { touch: 0, power: 0, rush: 0, plan: 0 }, rm: 0, gn: 0, gp: 0, dia: 0, forges: 0 };
 }
 let S = defaultState();
 function num(v, d, lo = 0, hi = 1e300) { return typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : d; }
@@ -213,6 +216,8 @@ function mergeState(p) {
   for (const k of ['slots', 'tray']) if (Array.isArray(p[k])) for (let i = 0; i < 6; i++) o[k][i] = Math.floor(num(p[k][i], 0, 0, MAXT));
   if (Array.isArray(p.unlocked)) for (let i = 0; i < 6; i++) o.unlocked[i] = i < 3 || p.unlocked[i] ? 1 : 0;
   if (p.perks) for (const k in o.perks) o.perks[k] = Math.floor(num(p.perks[k], 0, 0, 10));
+  if (p.ep) for (const k in o.ep) o.ep[k] = Math.floor(num(p.ep[k], 0, 0, 2000));
+  for (const k of ['rm', 'gn', 'gp', 'dia', 'forges']) o[k] = Math.floor(num(p[k], 0, 0, 1e9));
   if (p.stats) for (const k in o.stats) o.stats[k] = num(p.stats[k], 0);
   if (p.settings) { o.settings.vol = [0, 1, 2].includes(p.settings.vol) ? p.settings.vol : p.settings.sound === false ? 0 : 1; o.settings.vibe = p.settings.vibe !== false; }
   o.lastSeen = num(p.lastSeen, Date.now(), 0, Date.now());
@@ -229,7 +234,23 @@ function load() {
 }
 
 // ---------- economy ----------
-const ingotBonus = () => 1 + 0.1 * S.ingotsTotal;
+const ingotBonus = () => (1 + 0.1 * S.ingotsTotal) * Math.pow(1.15, S.ep.touch) * diaCoin(S.dia);
+// endless perks: no maximum, for players who finished the first six
+const EPERKS = [
+  { id: 'touch', ic: '👆', nm: 'Golden Touch', c: 60, g: 1.32, ds: l => `Every coin is worth 15% more, every level (now ×${fmt(Math.pow(1.15, l))})` },
+  { id: 'power', ic: '🔋', nm: 'Bubble Power', c: 90, g: 1.55, ds: l => `Every bounce multiplies 2% more (now +${l * 2}%)` },
+  { id: 'rush', ic: '🌟', nm: 'Gold Rush', c: 50, g: 1.45, ds: l => `Gold Rush pays ×${(3 + l * 0.5).toFixed(1)} and fills after ${rushNeed()} coins` },
+  { id: 'plan', ic: '📐', nm: 'Blueprints', c: 70, g: 1.38, ds: l => `Start each run with Coin Value +5 more levels (now +${l * 5})` },
+];
+const epCost = p => Math.ceil(p.c * Math.pow(p.g, S.ep[p.id])), epOpen = () => S.stats.melts >= 2 || S.dia > 0;
+const rushNeed = () => Math.max(70, Math.round(160 * Math.pow(0.96, S.ep.rush)));
+let rushT = 0;
+// goals: one at a time, they pay ingots and get bigger
+const GOALS = [n => ['landed', 120 + n * 60, 'Collect coins'], n => ['merges', 6 + n * 2, 'Merge bubbles'], n => ['manual', 40 + n * 15, 'Tap for coins'], n => ['rushes', 2 + (n >> 2), 'Gold Rushes'], n => ['melts', 1, 'Melt Down']];
+const goal = () => GOALS[S.gn % GOALS.length](S.gn), goalPay = () => 4 + S.gn * 2 + Math.floor(S.ingotsTotal * 0.02);
+const goalHit = (k, n = 1) => { const g = goal(); if (g[0] === k && S.gp < g[1]) { S.gp += n; if (S.gp >= g[1]) { sfx('melt'); buzz(25); } } };
+// diamonds: the second, bigger reset
+const DIA_K = { a: 2000, g: 30, im: 0.5, cm: 4 }, DIA_AT = () => DIA_K.a * Math.pow(DIA_K.g, S.forges), diaFor = () => S.ingotsTotal < DIA_AT() ? 0 : 2 + S.forges, diaCoin = d => 1 + DIA_K.cm * d, diaIng = d => 1 + DIA_K.im * d;
 const metalOf = L => Math.min(METALS.length - 1, Math.floor((L - 1) / 10));
 const coinBase = (L = S.coinLvl) => L * Math.pow(2, Math.floor((L - 1) / 10)) * ingotBonus() * BOARDS[S.board].x;
 const interval = () => Math.max(0.25, Math.pow(0.9, S.speedLvl));
@@ -289,7 +310,7 @@ const PERKS = [
 ];
 const perkCost = l => Math.ceil(2 * Math.pow(2.2, l));
 // the first Melt Down pays 10 ingots (+100% = double income). It grows slowly on purpose, so later runs stay long enough to be fun.
-const ingotsFor = e => e < MELT_AT ? 0 : Math.floor(10 * Math.pow(e / MELT_AT, 0.3));
+const ingotsFor = e => e < MELT_AT ? 0 : Math.floor(10 * Math.pow(e / MELT_AT, 0.3) * diaIng(S.dia));
 
 function earn(v) {
   if (!(v > 0) || !isFinite(v)) return;
@@ -363,7 +384,7 @@ function manualStamp(x, y) {
   if (now - lastManual < 0.1) return; lastManual = now;
   if (floor === 0) { const c = newCoin(PRESS_X, BELT_Y - RC, 'belt'); c.manual = true; coins.push(c); stamp(c); }
   else { const c = newCoin(NOZZLE[0] + rand(-4, 4), NOZZLE[1], 'fall'); c.manual = true; stamp(c); c.vy = 90; coins.push(c); burst(NOZZLE[0], NOZZLE[1], '#ffe9a8', 6, 90); }
-  S.stats.manual++; buzz(6);
+  S.stats.manual++; goalHit('manual'); buzz(6);
 }
 function burst(x, y, col, n, sp) {
   for (let i = 0; i < n && parts.length < 320; i++) { const a = rand(0, Math.PI * 2), v = rand(sp * 0.3, sp); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - sp * 0.3, t: 0, life: rand(0.35, 0.7), col, sz: rand(1.5, 3.2) }); }
@@ -373,7 +394,7 @@ function pop(x, y, txt, col, size = 15, life = 0.9) { if (pops.length < 60) pops
 // ---------- update ----------
 const _p = { x: 0, y: 0 };
 function update(dt) {
-  now += dt; S.stats.playSec += dt; boardTick(dt);
+  now += dt; S.stats.playSec += dt; rushT = Math.max(0, rushT - dt); boardTick(dt);
   // the mint stamps on a steady beat
   mintT += dt;
   const iv = interval();
@@ -448,7 +469,7 @@ function boardStep(c, h) {
     const bit = 1 << i;
     if (!(c.hits & bit)) {
       const gx = S.goldLvl && i === goldI ? goldX() : 1;
-      c.hits |= bit; c.val *= TM[t] * gx; c.pulse = 1; wob[i] = 1;
+      c.hits |= bit; c.val *= TM[t] * gx * (1 + 0.02 * S.ep.power); c.pulse = 1; wob[i] = 1;
       if (i === 0 && !c.split && Math.random() < S.splitLvl * 0.06 && coins.length < 160) { const n = newCoin(c.x, c.y, 'fall'); Object.assign(n, { val: c.val, base: c.base, metal: c.metal, lucky: c.lucky, stamped: true, hits: c.hits, split: true, manual: true, vx: -c.vx, vy: c.vy }); c.split = true; coins.push(n); burst(c.x, c.y, '#fff', 10, 170); }
       if (floor === 1 || Math.abs(camY - FH) < FH * 0.6) { sfx('boing', t); pop(bx, by - RB - 6, '×' + Math.round(TM[t] * gx * 10) / 10, gx > 1 ? '#ffe27a' : tierCol(t, 72), 15 + Math.min(8, t), 0.8); burst(c.x, c.y, tierCol(t, 70), 5, 110); }
     }
@@ -468,7 +489,8 @@ function pileH() { return 26 + 230 * Math.min(1, Math.log10(1 + S.stats.landed) 
 function pileY(x) { const k = (x - 200) / 150; return VAULT.y1 - pileH() * Math.max(0.12, 1 - k * k * 0.85); }
 function land(c, y) {
   c.mode = 'done';
-  const v = c.val * (S.boost > 0 ? 2 : 1);
+  const v = c.val * (S.boost > 0 ? 2 : 1) * (rushT > 0 ? 3 + 0.5 * S.ep.rush : 1); goalHit('landed');
+  if (rushT <= 0 && ++S.rm >= rushNeed()) { S.rm = 0; rushT = 12; goalHit('rushes'); sfx('melt'); buzz(50); toast(`🌟 <b>GOLD RUSH!</b> Every coin pays ×${(3 + 0.5 * S.ep.rush).toFixed(1)} for 12 seconds`); }
   earn(v); S.stats.landed++; if (v > S.stats.best) S.stats.best = v;
   if (!c.manual) S.ema = S.ema * 0.97 + (c.lucky ? c.val / 10 : c.val) * 0.03;
   pile.push({ x: c.x, y: y - 3, m: c.metal, l: c.lucky, a: rand(-0.5, 0.5) }); if (pile.length > 46) pile.shift();
@@ -507,7 +529,7 @@ function moveBubble(a, b) {
   const ta = getT(a), tb = getT(b);
   if (!ta) return;
   if (tb === ta && ta < MAXT) {
-    setT(b, ta + 1); setT(a, 0); S.stats.merges++;
+    setT(b, ta + 1); setT(a, 0); S.stats.merges++; goalHit('merges');
     const [x, y] = locPos(b); burst(x, y, tierCol(ta + 1, 72), 24, 200); pop(x, y - 34, 'Merged! ×' + TM[ta + 1], '#fff', 17, 1.1);
     sfx('merge'); buzz(18);
     if (b.k === 's') wob[b.i] = 1.4; else twob[b.i] = 1.4;
@@ -528,7 +550,7 @@ function autoArrange() {
   let j = 0;
   for (const i of PLACE_ORDER) if (S.unlocked[i] && j < all.length) { S.slots[i] = all[j++]; wob[i] = 1; }
   for (let i = 0; i < trayCount() && j < all.length; i++) { S.tray[i] = all[j++]; twob[i] = 1; }
-  S.stats.merges += merged;
+  S.stats.merges += merged; if (merged) goalHit('merges', merged);
   sfx(merged ? 'merge' : 'tap'); buzz(12);
   toast(merged ? `✨ ${merged} merge${merged > 1 ? 's' : ''}, best bubbles moved to the top` : '✨ Bubbles arranged, best at the top');
   save();
@@ -556,8 +578,8 @@ function tryBuy(k, at) {
 // ---------- melt down ----------
 function doMelt() {
   const g = ingotsFor(S.runEarned); if (g < 1) return;
-  S.ingots += g; S.ingotsTotal += g; S.stats.melts++;
-  Object.assign(S, { cash: 0, runEarned: 0, coinLvl: 1 + 5 * S.perks.start, speedLvl: Math.min(14, 2 * S.perks.belt), dblLvl: 0, luckLvl: 0, qualLvl: 0, bought: 0, goldLvl: 0, splitLvl: 0, rainLvl: 0,
+  S.ingots += g; S.ingotsTotal += g; S.stats.melts++; goalHit('melts');
+  Object.assign(S, { cash: 0, runEarned: 0, coinLvl: 1 + 5 * (S.perks.start + S.ep.plan), speedLvl: Math.min(14, 2 * S.perks.belt), dblLvl: 0, luckLvl: 0, qualLvl: 0, bought: 0, goldLvl: 0, splitLvl: 0, rainLvl: 0,
     slots: [0, 0, 0, 0, 0, 0], unlocked: [1, 1, 1, 0, 0, 0], tray: [0, 0, 0, 0, 0, 0] });
   rainLeft = 0; rainT = 0;
   S.ema = coinBase(); coins = []; pile = []; sel = null; drag = null;
@@ -897,7 +919,17 @@ function showMelt() {
 function showPerks() {
   openSheet(`<h2>⭐ Furnace Perks</h2><p>You have <b>🧈 ${S.ingots}</b> to spend. Ingots you spend still count for the +10% coin bonus.</p>` +
     PERKS.map(p => { const l = S.perks[p.id], mx = l >= p.max, c = perkCost(l); return `<div class="perk"><span class="pi">${p.ic}</span><div><b>${p.nm}</b> <small>${p.ds} · ${l}/${p.max}</small></div><button data-act="perk" data-k="${p.id}" ${mx || S.ingots < c ? 'disabled' : ''}>${mx ? 'MAX' : '🧈 ' + c}</button></div>`; }).join('') +
+    (epOpen() ? `<h2 style="margin-top:16px">♾️ Endless Perks</h2><p>These never max out.</p>` + EPERKS.map(p => { const l = S.ep[p.id], c = epCost(p); return `<div class="perk"><span class="pi">${p.ic}</span><div><b>${p.nm}</b> <small>${p.ds(l)} · level ${l}</small></div><button data-act="eperk" data-k="${p.id}" ${S.ingots < c ? 'disabled' : ''}>🧈 ${fmt(c)}</button></div>`; }).join('') +
+      `<h2 style="margin-top:16px">💎 Diamond Forge</h2><p>${S.dia ? `You have <b>${S.dia} diamonds</b>: coins ×${fmt(diaCoin(S.dia))}, ingots ×${fmt(diaIng(S.dia))}.<br>` : ''}The big reset. You give up your ingots and endless perks. With <b>${S.dia + diaFor()}</b> diamonds, coins are worth ×${fmt(diaCoin(S.dia + diaFor()))} and Melt Downs pay ×${fmt(diaIng(S.dia + diaFor()))} ingots, forever. You keep the first six perks, boards and stats.</p><button class="btn ${diaFor() ? 'red' : 'ghost'}" data-act="forge" ${diaFor() ? '' : 'disabled'}>${diaFor() ? (forgeArm ? 'Tap again to forge' : `Forge ${diaFor()} 💎`) : `Needs ${fmt(DIA_AT())} ingots (you have ${fmt(S.ingotsTotal)})`}</button>` : '') +
     `<button class="btn ghost" data-act="close">Close</button>`);
+}
+let forgeArm = 0;
+function doForge() {
+  const d = diaFor(); if (!d) return; const q = defaultState();
+  S.dia += d; S.forges++; S.ingots = 0; S.ingotsTotal = 0; S.ep = q.ep;
+  for (const k of ['cash', 'runEarned', 'dblLvl', 'luckLvl', 'qualLvl', 'bought', 'goldLvl', 'splitLvl', 'rainLvl', 'slots', 'unlocked', 'tray']) S[k] = q[k];
+  rainLeft = 0; rainT = 0; rushT = 0; S.ema = coinBase(); coins = []; pile = []; sel = null; drag = null; S.coinLvl = 1 + 5 * S.perks.start; S.speedLvl = Math.min(14, 2 * S.perks.belt); sfx('melt'); buzz(120); save(); closeSheet(); goFloor(0); renderPanel();
+  toast(`💎 Forged <b>${d} diamonds</b>! Coins ×${fmt(diaCoin(S.dia))}, ingots ×${fmt(diaIng(S.dia))}`);
 }
 function showStats() {
   const st = S.stats;
@@ -951,6 +983,8 @@ function onAct(e) {
   else if (a === 'boards') showBoards();
   else if (a === 'board') pickBoard(+k);
   else if (a === 'off2') rewardSpot(() => { earn(+b.dataset.v); closeSheet(); sfx('melt'); save(); });
+  else if (a === 'eperk') { const p = EPERKS.find(x => x.id === k), c = epCost(p), y = $('#sheet').scrollTop; if (S.ingots >= c) { S.ingots -= c; S.ep[k]++; sfx('buy'); save(); showPerks(); $('#sheet').scrollTop = y; refreshPanel(); } }
+  else if (a === 'forge') { const y = $('#sheet').scrollTop; if (!forgeArm) { forgeArm = 1; showPerks(); $('#sheet').scrollTop = y; setTimeout(() => { forgeArm = 0; }, 4000); } else { forgeArm = 0; doForge(); } }
   else if (a === 'perk') { const p = PERKS.find(x => x.id === k), l = S.perks[k], c = perkCost(l); if (l < p.max && S.ingots >= c) { S.ingots -= c; S.perks[k]++; sfx('buy'); save(); showPerks(); refreshPanel(); } }
   else if (a === 'stats') showStats();
   else if (a === 'menu') showMenu();
@@ -1013,6 +1047,7 @@ cv.addEventListener('pointerup', e => endPtr(e, false));
 cv.addEventListener('pointercancel', e => endPtr(e, true));
 $('#upBtn').addEventListener('click', () => { unlockAudio(); goFloor(floor - 1); });
 $('#downBtn').addEventListener('click', () => { unlockAudio(); goFloor(floor + 1); if (floor === 2) S.hints.vault = 1; });
+$('#goal').addEventListener('click', () => { unlockAudio(); const g = goal(); if (S.gp < g[1]) return toast('Goal: ' + g[2].toLowerCase() + ' (' + S.gp + ' of ' + g[1] + ')'); const p = goalPay(); S.ingots += p; S.ingotsTotal += p; S.gn++; S.gp = 0; sfx('melt'); buzz(30); save(); refreshPanel(); toast(`🧈 +${fmt(p)} Gold Ingots`); });
 $('#menuBtn').addEventListener('click', () => { unlockAudio(); showMenu(); });
 $('#boostBtn').addEventListener('click', () => { unlockAudio(); if (S.boost > 0) return toast('Double cash is running'); rewardSpot(() => { S.boost = 120; sfx('melt'); toast('💰 Double cash for 2 minutes'); save(); }); });
 $('#rainBtn').addEventListener('click', () => { unlockAudio(); startRain(); });
@@ -1051,7 +1086,9 @@ function frame() {
   dt = Math.min(dt, 0.05);
   update(dt); draw();
   uiT += dt; saveT += dt;
-  if (uiT > 0.12) { uiT = 0; $('#cash').textContent = fm(S.cash); $('#rate').textContent = fm(incomeRate()) + '/s'; refreshPanel(); upArrowPulse();
+  if (uiT > 0.12) { uiT = 0;
+    { const g = goal(), dn = S.gp >= g[1], e = $('#goal'), t = dn ? `Goal done! Tap for ${fmt(goalPay())} ingots` : `${g[2]} ${Math.min(S.gp, g[1])}/${g[1]}: ${fmt(goalPay())} ingots`; if (e.lastChild.textContent !== t) e.lastChild.textContent = t; e.firstChild.style.width = Math.min(1, S.gp / g[1]) * 100 + '%'; e.classList.toggle('done', dn);
+      const r = $('#rush'), on = rushT > 0, rt = on ? `GOLD RUSH ×${(3 + 0.5 * S.ep.rush).toFixed(1)}  ${Math.ceil(rushT)}s` : `Gold Rush ${S.rm}/${rushNeed()}`; if (r.lastChild.textContent !== rt) r.lastChild.textContent = rt; r.firstChild.style.width = (on ? rushT / 12 : S.rm / rushNeed()) * 100 + '%'; r.classList.toggle('on', on); } $('#cash').textContent = fm(S.cash); $('#rate').textContent = fm(incomeRate()) + '/s'; refreshPanel(); upArrowPulse();
     const bb = $('#boostBtn'), bt = S.boost > 0 ? Math.floor(S.boost / 60) + ':' + String(Math.floor(S.boost % 60)).padStart(2, '0') : '2×'; if (bb.textContent !== bt) bb.textContent = bt; bb.classList.toggle('on', S.boost > 0);
     const rb = $('#rainBtn'), rt = rainT > 0 ? '🌧️ ' + Math.ceil(rainT) + 's' : '🌧️ Rain!'; rb.style.display = S.rainLvl && floor === 1 ? '' : 'none'; if (rb.textContent !== rt) rb.textContent = rt; rb.classList.toggle('wait', rainT > 0);
     const ic = $('#ingotChip'); ic.style.display = S.ingotsTotal ? '' : 'none'; $('#ingotN').textContent = S.ingots; }
