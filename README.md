@@ -6,6 +6,9 @@ Thirteen phone games behind one start screen.
 |---|---|
 | `index.html` | Start screen that opens the games |
 | `flush.html` | Flush Rush: launch a runaway toilet |
+| `heist.html` | Trash Heist: raccoon backyard heists |
+| `doodoo.html` | Deep Doo-Doo: sewer submarine dives |
+| `siege.html` | Siege Snack: food catapult sieges |
 | `auction.html` | Lot Sharks: storage unit auctions |
 | `rust.html` | Rust Rescue: restore old cars |
 | `hook.html` | Deep Hook: fishing |
