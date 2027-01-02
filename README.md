@@ -1,6 +1,6 @@
 # Pocket Arcade
 
-Eleven phone games behind one start screen.
+Thirteen phone games behind one start screen.
 
 | File | Game |
 |---|---|
@@ -15,7 +15,8 @@ Eleven phone games behind one start screen.
 | `critters.html` | Goo Zoo: merge critters |
 | `planet.html` | Planet Popper: planet clicker |
 | `coin.html` | Coin Cascade: coin factory |
-| `sunset.html` | Sunset Heat: crime clicker |
+| `sunset.html` | Sunset Drift: 3D drifting |
+| `sniper.html` | Rooftop Sniper: missions, defend, trick shots |
 | `spellstorm.html` | Spellstorm: 3D magic sandbox |
 
 Each game file also works alone, with nothing else needed.
