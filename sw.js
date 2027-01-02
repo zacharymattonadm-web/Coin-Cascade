@@ -1,7 +1,7 @@
 // Pocket Arcade service worker: installable + playable offline.
 // Only touches its own caches, so other games on the same site keep theirs.
-const CACHE = 'pocket-arcade-v23';
-const FILES = ['./', './index.html', './auction.html', './rust.html', './hook.html', './dig.html', './goalie.html', './timber.html', './critters.html', './planet.html', './coin.html', './sunset.html', './sniper.html', './spellstorm.html', './manifest.webmanifest', './icon.png'];
+const CACHE = 'pocket-arcade-v24';
+const FILES = ['./', './index.html', './flush.html', './auction.html', './rust.html', './hook.html', './dig.html', './goalie.html', './timber.html', './critters.html', './planet.html', './coin.html', './sunset.html', './sniper.html', './spellstorm.html', './manifest.webmanifest', './icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

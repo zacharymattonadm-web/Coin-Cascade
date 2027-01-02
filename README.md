@@ -5,6 +5,7 @@ Eleven phone games behind one start screen.
 | File | Game |
 |---|---|
 | `index.html` | Start screen that opens the games |
+| `flush.html` | Flush Rush: launch a runaway toilet |
 | `auction.html` | Lot Sharks: storage unit auctions |
 | `rust.html` | Rust Rescue: restore old cars |
 | `hook.html` | Deep Hook: fishing |
