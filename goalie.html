@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="only light"><style>:root{color-scheme:only light}</style>
+<meta name="color-scheme" content="dark light"><style>:root{color-scheme:only light}</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101d2e">
 <title>Backyard Goalie</title>
@@ -213,6 +213,12 @@ function refresh(){
 }
 function setTab(i){tab=i;buildList();$('#list').scrollTop=0;C.onTab&&C.onTab(i);}
 
+// the money is drawn on a canvas: browsers that force dark mode recolour text, but not pictures
+let mKey='',mCv;document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>mKey='');
+function money(){const e=$('#cash'),t=C.cur+fmt(S.cash);if(!mCv||!mCv.isConnected){e.textContent='';mCv=document.createElement('canvas');mCv.style.display='block';e.append(mCv);mKey='';}
+  const k=t+innerWidth;if(k===mKey)return;mKey=k;e.setAttribute('aria-label',t);const q=getComputedStyle(e),z=parseFloat(q.fontSize),d=Math.min(3,devicePixelRatio||1),g=mCv.getContext('2d'),F=q.fontWeight+' '+z+'px '+q.fontFamily,o=Math.max(6,z*.2);
+  g.font=F;const w=Math.ceil(g.measureText(t).width+o*2),h=Math.ceil(z*1.1+o);mCv.width=w*d;mCv.height=h*d;mCv.style.width=w+'px';mCv.style.height=h+'px';mCv.style.margin=-o*.35+'px 0 0 '+-o*.5+'px';
+  g.scale(d,d);g.font=F;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=o;g.strokeStyle='#000';g.strokeText(t,o*.9,h/2);g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--cash').trim()||'#ffe23d';g.fillText(t,o*.9,h/2);}
 let bumpT=0;function bump(){const c=$('#cash');c.classList.add('bump');clearTimeout(bumpT);bumpT=setTimeout(()=>c.classList.remove('bump'),90);}
 function start(cfg){
   C=cfg;C.disp='"'+C.disp+'"';document.title=C.title;
@@ -249,7 +255,7 @@ function start(cfg){
 }
 function step(dt){if(S.boost>0)S.boost=Math.max(0,S.boost-dt);C.update(dt);}
 function hud(){
-  $('#cash').textContent=C.cur+fmt(S.cash);const r=C.rate();$('#rate').textContent=C.rateText?C.rateText(r):C.cur+fmt(r)+' / sec';
+  money();const r=C.rate();$('#rate').textContent=C.rateText?C.rateText(r):C.cur+fmt(r)+' / sec';
   const b=$('#bst'),x=S.boost>0?'2× '+Math.floor(S.boost/60)+':'+String(Math.floor(S.boost%60)).padStart(2,'0'):'2× cash';if(b.textContent!==x)b.textContent=x;b.classList.toggle('on',S.boost>0);
 }
 // Big buttons over the stage: [{t:'Label',s:'small text',c:'class',f:fn,d:disabled}]
